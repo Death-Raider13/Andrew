@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor's Dojo - Andrew Cares Village</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* All your existing CSS goes here. It is correct. */
+        :root {
+            --background-color: #F4F2ED;
+            --text-primary: #333333;
+            --text-secondary: #555555;
+            --color-primary: #B38B00;
+            --color-secondary: #001F3F;
+            --card-bg: #FFFFFF;
+            --border-color: #EAEAEA;
+            --hover-bg: #F9F9F9;
+            --success-bg: #e8f5e9;
+            --success-text: #2e7d32;
+            --pending-bg: #fff3e0;
+            --pending-text: #ef6c00;
+            --draft-bg: #f5f5f5;
+            --draft-text: #616161;
+            --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.08 );
+        }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--background-color); color: var(--text-primary); }
+        .main-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; border-bottom: 1px solid var(--border-color); background-color: var(--card-bg); box-shadow: var(--shadow-light); position: sticky; top: 0; z-index: 100; }
+        .logo { font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.5rem; color: var(--color-secondary); text-decoration: none; }
+        .user-profile-nav { display: flex; align-items: center; gap: 0.7rem; }
+        .user-avatar-nav { width: 40px; height: 40px; border-radius: 50%; }
+        .dashboard-container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .dashboard-header h1 { font-family: 'Cinzel', serif; font-size: 3rem; color: var(--color-secondary); }
+        .dashboard-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; }
+        .tab-link { padding: 1rem 1.5rem; cursor: pointer; font-weight: 500; border-bottom: 3px solid transparent; color: var(--text-secondary); text-decoration: none; }
+        .tab-link.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .widget { background-color: var(--card-bg); border-radius: 12px; padding: 2rem; box-shadow: var(--shadow-light); margin-bottom: 2rem; }
+        .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .widget-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--color-secondary); }
+        .action-btn { padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; background-color: var(--color-primary); color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .table-container { overflow-x: auto; }
+        .course-table { width: 100%; border-collapse: collapse; }
+        .course-table th, .course-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .status-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .status-badge.published { background-color: var(--success-bg); color: var(--success-text); }
+        .status-badge.draft { background-color: var(--draft-bg); color: var(--draft-text); }
+        .table-actions { display: flex; gap: 1rem; }
+        .empty-state { text-align: center; padding: 3rem; color: var(--text-secondary); }
+        .spinner { width: 40px; height: 40px; border: 4px solid var(--border-color); border-top: 4px solid var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 1rem; }
+        .form-group label { margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea { padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <a href="home.html" class="logo">Andrew Cares Village</a>
+        <div class="header-actions">
+            <div id="userProfileNav" class="user-profile-nav">
+                <img id="userAvatarNav" src="" alt="User Avatar" class="user-avatar-nav">
+                <span id="userNameNav" class="user-name-nav">Loading...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Instructor's Dojo</h1>
+            <p id="welcomeMessage">Welcome, sensei. Your space to create, manage, and inspire.</p>
+        </div>
+
+        <nav class="dashboard-tabs">
+            <a class="tab-link active" data-tab="curriculum">My Curriculum</a>
+            <a class="tab-link" data-tab="mentorship">Mentorship</a>
+            <a class="tab-link" data-tab="circle">Instructor's Circle</a>
+        </nav>
+
+        <!-- Curriculum Tab -->
+        <div id="tab-curriculum" class="tab-content active">
+            <div class="widget">
+                <div class="widget-header">
+                    <h2 class="widget-title">Your Courses</h2>
+                    <button class="action-btn" id="createNewCourseBtn"><i class="fas fa-plus"></i> Create New Course</button>
+                </div>
+                <div class="table-container">
+                    <table class="course-table">
+                        <thead>
+                            <tr><th>Title</th><th>Discipline</th><th>Level</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="courseTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mentorship Tab -->
+        <div id="tab-mentorship" class="tab-content">
+            <div class="widget">
+                <div class="widget-header"><h2 class="widget-title">Manage Your Mentorship Availability</h2></div>
+                <div class="widget-body">
+                    <p>Add blocks of time when you are available for 1-on-1 sessions.</p>
+                    <div class="form-group" style="display:flex; flex-direction:row; gap:1rem; align-items:flex-end;">
+                        <div><label for="availabilityDate">Date</label><input type="date" id="availabilityDate"></div>
+                        <div><label for="startTime">Start Time</label><input type="time" id="startTime"></div>
+                        <div><label for="endTime">End Time</label><input type="time" id="endTime"></div>
+                        <button class="action-btn" id="addAvailabilityBtn"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                    <h3 style="margin-top:2rem;">Your Current Availability</h3>
+                    <div id="availabilityListContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructor's Circle Tab -->
+        <div id="tab-circle" class="tab-content">
+            <div class="widget">
+                <div class="widget-header">
+                    <h2 class="widget-title">Instructor's Circle</h2>
+                    <button class="action-btn" id="createPostBtn"><i class="fas fa-pen"></i> New Post</button>
+                </div>
+                <div id="forumPosts"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- All Modals will be added here by JS if needed, to keep HTML clean -->
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, query, where, addDoc, serverTimestamp, onSnapshot, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+            authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+            projectId: "andrew-cares-village-f4cb6",
+            storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+            messagingSenderId: "255087116955",
+            appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+        };
+
+        const app = initializeApp(firebaseConfig );
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let userData = null;
+        let unsubscribers = [];
+
+        // --- AUTHENTICATION ---
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            currentUser = user;
+
+            try {
+                const userDocSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userDocSnap.exists() || userDocSnap.data().role !== 'instructor') {
+                    throw new Error("Access Denied. User is not an instructor.");
+                }
+                userData = { uid: user.uid, ...userDocSnap.data() };
+                startApplication();
+            } catch (error) {
+                console.error("Authentication Error:", error.message);
+                alert("Access Denied. This page is for instructors only.");
+                window.location.href = 'home.html';
+            }
+        });
+
+        // --- APPLICATION START ---
+        function startApplication() {
+            updateHeaderUI();
+            setupEventListeners();
+            switchTab('curriculum'); // Load default tab
+        }
+
+        function updateHeaderUI() {
+            document.getElementById('userNameNav').textContent = userData.name;
+            document.getElementById('userAvatarNav').src = userData.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name )}`;
+            document.getElementById('welcomeMessage').textContent = `Welcome, Sensei ${userData.name.split(' ')[0]}.`;
+        }
+
+        // --- EVENT LISTENERS ---
+        function setupEventListeners() {
+            document.querySelector('.dashboard-tabs').addEventListener('click', (e) => {
+                if (e.target.matches('.tab-link')) {
+                    e.preventDefault();
+                    switchTab(e.target.dataset.tab);
+                }
+            });
+            // Add other top-level listeners here if any
+        }
+
+        function switchTab(tabId) {
+            // Cleanup previous tab's listeners
+            unsubscribers.forEach(unsub => unsub());
+            unsubscribers = [];
+
+            document.querySelectorAll('.tab-link').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabId));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.toggle('active', content.id === `tab-${tabId}`));
+
+            // Load content for the new tab
+            if (tabId === 'curriculum') loadCourses();
+            if (tabId === 'mentorship') loadMentorshipTab();
+            if (tabId === 'circle') loadForumTab();
+        }
+
+        // --- CURRICULUM TAB ---
+        function loadCourses() {
+            const courseTableBody = document.getElementById('courseTableBody');
+            showLoading(courseTableBody, true);
+            const q = query(collection(db, "courses"), where("instructorId", "==", currentUser.uid), orderBy("createdAt", "desc"));
+            
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                courseTableBody.innerHTML = '';
+                if (snapshot.empty) {
+                    courseTableBody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><h3>No courses yet</h3><p>Click 'Create New Course' to get started.</p></div></td></tr>`;
+                    return;
+                }
+                snapshot.forEach(docSnap => {
+                    const course = docSnap.data();
+                    const row = courseTableBody.insertRow();
+                    row.innerHTML = `
+                        <td>${course.title}</td>
+                        <td>${course.discipline}</td>
+                        <td>${course.level}</td>
+                        <td><span class="status-badge ${course.status}">${course.status}</span></td>
+                        <td class="table-actions"><a href="course-editor.html?id=${docSnap.id}">Manage</a></td>
+                    `;
+                });
+            });
+            unsubscribers.push(unsubscribe);
+        }
+
+        // --- MENTORSHIP TAB ---
+        function loadMentorshipTab() {
+            const container = document.getElementById('availabilityListContainer');
+            document.getElementById('addAvailabilityBtn').onclick = addAvailability;
+            
+            showLoading(container, false);
+            const q = query(collection(db, "mentorshipSlots"), where("instructorId", "==", currentUser.uid), orderBy("date", "desc"));
+
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                container.innerHTML = '';
+                if (snapshot.empty) {
+                    container.innerHTML = `<div class="empty-state"><p>You have not set any availability.</p></div>`;
+                    return;
+                }
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const item = document.createElement('div');
+                    item.className = 'announcement-item'; // Reuse style
+                    item.innerHTML = `
+                        <div class="announcement-header">
+                            <div class="announcement-title">Available on: ${data.date}</div>
+                            <a href="#" class="delete-availability-btn" data-id="${docSnap.id}" style="color: #dc3545;"><i class="fas fa-trash"></i></a>
+                        </div>
+                        <div class="announcement-content"><p><strong>${data.timeSlots.length} slots:</strong> ${data.timeSlots.join(', ')}</p></div>
+                    `;
+                    container.appendChild(item);
+                });
+                container.querySelectorAll('.delete-availability-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        if (confirm('Delete this availability block?')) {
+                            deleteDoc(doc(db, "mentorshipSlots", btn.dataset.id));
+                        }
+                    });
+                });
+            });
+            unsubscribers.push(unsubscribe);
+        }
+
+        async function addAvailability() {
+            const date = document.getElementById('availabilityDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+
+            if (!date || !startTime || !endTime || startTime >= endTime) {
+                alert("Please select a valid date and time range.");
+                return;
+            }
+
+            const slots = [];
+            let current = new Date(`${date}T${startTime}`);
+            const end = new Date(`${date}T${endTime}`);
+            while (current < end) {
+                slots.push(current.toTimeString().slice(0, 5));
+                current.setMinutes(current.getMinutes() + 45);
+            }
+
+            if (slots.length === 0) {
+                alert("No valid 45-minute slots could be generated.");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "mentorshipSlots"), {
+                    instructorId: currentUser.uid,
+                    instructorName: userData.name,
+                    date: date,
+                    timeSlots: slots,
+                    createdAt: serverTimestamp()
+                });
+                alert("Availability added successfully!");
+            } catch (error) {
+                console.error("Error adding availability:", error);
+                alert("Failed to add availability.");
+            }
+        }
+
+        // --- INSTRUCTOR'S CIRCLE TAB ---
+        function loadForumTab() {
+            // Placeholder for forum logic
+            document.getElementById('forumPosts').innerHTML = `<div class="empty-state"><p>Forum coming soon!</p></div>`;
+        }
+
+        // --- UTILITY FUNCTIONS ---
+        function showLoading(element, isTable, text = 'Loading...') {
+            const content = `<div class="empty-state"><div class="spinner"></div><p>${text}</p></div>`;
+            if (isTable) {
+                const colSpan = element.closest('table')?.querySelector('thead tr')?.childElementCount || 1;
+                element.innerHTML = `<tr><td colspan="${colSpan}">${content}</td></tr>`;
+            } else {
+                element.innerHTML = content;
+            }
+        }
+    </script>
+</body>
+</html>

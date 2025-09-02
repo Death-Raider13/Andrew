@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Andrew Cares Village</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        /* Global Styles & Variables */
+        :root {
+            --background-color: #F4F2ED;
+            --text-primary: #333333;
+            --text-secondary: #555555;
+            --color-primary: #B38B00;
+            --color-secondary: #001F3F;
+            --card-bg: #FFFFFF;
+            --border-color: #EAEAEA;
+            --hover-bg: #F9F9F9;
+            --shadow-light: 0 4px 15px rgba(0,0,0,0.05);
+            --shadow-medium: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Header Styles - Mobile First */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--color-secondary);
+            flex-shrink: 0;
+        }
+
+        /* Mobile Navigation */
+        .main-nav {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            flex-direction: column;
+            padding: 1rem;
+            gap: 1rem;
+            box-shadow: var(--shadow-medium);
+            z-index: 1000;
+        }
+
+        .main-nav.mobile-open {
+            display: flex;
+        }
+
+        .main-nav a {
+            font-weight: 500;
+            color: var(--text-secondary);
+            padding: 0.75rem 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.3s, border-bottom-color 0.3s;
+            text-align: center;
+        }
+
+        .main-nav a:hover {
+            color: var(--color-primary);
+        }
+
+        .mobile-menu-toggle {
+            display: block;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.5rem;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-profile-nav {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .user-avatar-nav {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+        }
+
+        .user-name-nav {
+            font-weight: 500;
+            display: none;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: var(--shadow-medium);
+            width: 200px;
+            overflow: hidden;
+            z-index: 1001;
+        }
+
+        .user-profile-nav:hover .profile-dropdown {
+            display: block;
+        }
+
+        .profile-dropdown a,
+        .profile-dropdown button {
+            display: block;
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .profile-dropdown a:hover,
+        .profile-dropdown button:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .profile-dropdown .logout-button {
+            color: #D32F2F;
+        }
+
+        /* Messaging Layout - Mobile First */
+        .messaging-container {
+            display: block;
+            position: relative;
+            height: calc(100vh - 73px);
+            overflow: hidden;
+            background-color: var(--card-bg);
+        }
+
+        /* Conversation List */
+        .conversation-list {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--card-bg);
+            transition: transform 0.3s ease-in-out;
+            z-index: 10;
+        }
+
+        .conversation-list-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .conversation-list-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--color-secondary);
+        }
+
+        .conversation-list-body {
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .conversation-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+            min-height: 80px;
+        }
+
+        .conversation-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .conversation-item.active {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .conversation-item.active .last-message {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .convo-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .convo-details {
+            flex-grow: 1;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .convo-name {
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.25rem;
+        }
+
+        .last-message {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Chat Window */
+        .chat-window {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--card-bg);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 20;
+        }
+
+        .messaging-container.show-chat .conversation-list {
+            transform: translateX(-100%);
+        }
+
+        .messaging-container.show-chat .chat-window {
+            transform: translateX(0);
+        }
+
+        .chat-window-placeholder {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 2rem;
+        }
+
+        .chat-window-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+            background-color: var(--card-bg);
+        }
+
+        .mobile-back-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            margin-right: 0.5rem;
+            min-height: 44px;
+            min-width: 44px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .mobile-back-btn:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .chat-header h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--color-secondary);
+        }
+
+        .message-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 0;
+            min-height: 0;
+        }
+
+        .message-list {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .message-bubble {
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message-bubble.sent {
+            background-color: var(--color-primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+            align-self: flex-end;
+        }
+
+        .message-bubble.received {
+            background-color: #f1f1f1;
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+        }
+
+        .message-timestamp {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        .message-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+            background-color: var(--card-bg);
+        }
+
+        .message-input-area input {
+            flex-grow: 1;
+            border: 1px solid var(--border-color);
+            background-color: var(--hover-bg);
+            padding: 0.75rem 1rem;
+            border-radius: 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            min-height: 44px;
+        }
+
+        .message-input-area input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .send-btn {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            background-color: #9c7a00;
+        }
+
+        .send-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Loading states */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Tablet Styles */
+        @media (min-width: 768px) {
+            .main-header {
+                padding: 1rem 1.5rem;
+            }
+
+            .logo {
+                font-size: 1.4rem;
+            }
+
+            .mobile-menu-toggle {
+                display: none;
+            }
+
+            .main-nav {
+                display: flex !important;
+                position: static;
+                background-color: transparent;
+                border-top: none;
+                flex-direction: row;
+                padding: 0;
+                gap: 1.5rem;
+                box-shadow: none;
+            }
+
+            .main-nav a {
+                padding: 0.5rem 0;
+                text-align: left;
+            }
+
+            .user-name-nav {
+                display: inline;
+                font-size: 0.9rem;
+            }
+
+            .user-avatar-nav {
+                width: 38px;
+                height: 38px;
+            }
+
+            .header-actions {
+                gap: 1.5rem;
+            }
+
+            .messaging-container {
+                display: grid;
+                grid-template-columns: 300px 1fr;
+                height: calc(100vh - 73px);
+            }
+
+            .conversation-list {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none;
+                transition: none;
+                z-index: auto;
+                border-right: 1px solid var(--border-color);
+            }
+
+            .chat-window {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none;
+                transition: none;
+                z-index: auto;
+            }
+
+            .mobile-back-btn {
+                display: none;
+            }
+
+            .conversation-list-header {
+                padding: 1.5rem;
+            }
+
+            .conversation-list-header h2 {
+                font-size: 1.6rem;
+            }
+
+            .conversation-item {
+                padding: 1rem 1.5rem;
+            }
+
+            .chat-header {
+                padding: 1rem 1.5rem;
+            }
+
+            .chat-header h3 {
+                font-size: 1.3rem;
+            }
+
+            .message-list {
+                padding: 1.5rem;
+                gap: 1rem;
+            }
+
+            .message-bubble {
+                max-width: 70%;
+                padding: 0.8rem 1.2rem;
+            }
+
+            .message-timestamp {
+                font-size: 0.75rem;
+            }
+
+            .message-input-area {
+                padding: 1rem 1.5rem;
+                gap: 1rem;
+            }
+
+            .message-input-area input {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+
+            .send-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Desktop/Laptop Styles */
+        @media (min-width: 1024px) {
+            .main-header {
+                padding: 1rem 2rem;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .main-nav {
+                gap: 2rem;
+            }
+
+            .user-avatar-nav {
+                width: 40px;
+                height: 40px;
+            }
+
+            .user-name-nav {
+                font-size: 1rem;
+            }
+
+            .messaging-container {
+                grid-template-columns: 350px 1fr;
+            }
+
+            .conversation-list-header h2 {
+                font-size: 1.7rem;
+            }
+
+            .chat-header h3 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Large Desktop */
+        @media (min-width: 1440px) {
+            .messaging-container {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        @media (max-width: 767px) {
+            .conversation-item {
+                min-height: 70px;
+                padding: 0.75rem 1rem;
+            }
+
+            .convo-avatar {
+                width: 45px;
+                height: 45px;
+            }
+
+            .convo-name {
+                font-size: 0.95rem;
+            }
+
+            .last-message {
+                font-size: 0.8rem;
+            }
+
+            .message-bubble {
+                font-size: 0.9rem;
+                max-width: 90%;
+            }
+
+            .chat-window-placeholder h2 {
+                font-size: 1.5rem;
+            }
+
+            .chat-window-placeholder p {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Landscape phone adjustments */
+        @media (max-width: 767px) and (orientation: landscape) {
+            .conversation-list-header {
+                padding: 0.75rem 1rem;
+            }
+
+            .conversation-list-header h2 {
+                font-size: 1.3rem;
+            }
+
+            .conversation-item {
+                min-height: 60px;
+                padding: 0.5rem 1rem;
+            }
+
+            .chat-header {
+                padding: 0.75rem 1rem;
+            }
+
+            .message-input-area {
+                padding: 0.75rem 1rem;
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            .conversation-list,
+            .chat-window,
+            .main-nav {
+                transition: none;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-color: #000000;
+                --text-secondary: #000000;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .main-header,
+            .profile-dropdown,
+            .mobile-menu-toggle,
+            .message-input-area {
+                display: none;
+            }
+
+            .messaging-container {
+                display: block;
+                height: auto;
+            }
+
+            .conversation-list,
+            .chat-window {
+                position: static;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <a href="home.html" class="logo">Andrew Cares Village</a>
+        
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <nav class="main-nav" id="mainNav">
+            <a href="home.html">Home</a>
+            <a href="dojo.html?discipline=Forex">Forex Training</a>
+            <a href="dojo.html?discipline=Fitness">Fitness Training</a>
+            <a href="dojo.html?discipline=Karate">Karate Training</a>
+        </nav>
+        
+        <div class="header-actions">
+            <div id="userProfileNav" class="user-profile-nav">
+                <img id="userAvatarNav" src="" alt="User Avatar" class="user-avatar-nav">
+                <span id="userNameNav" class="user-name-nav">Loading...</span>
+                <div class="profile-dropdown">
+                    <a href="profile.html">My Profile</a>
+                    <a href="friends.html">Friends</a>
+                    <button id="logoutButton" class="logout-button">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="messaging-container" id="messagingContainer">
+        <!-- Left Pane: Conversation List -->
+        <aside class="conversation-list">
+            <div class="conversation-list-header">
+                <h2>Messages</h2>
+            </div>
+            <div class="conversation-list-body" id="conversationListBody">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading conversations...
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Pane: Chat Window -->
+        <section class="chat-window" id="chatWindow">
+            <div class="chat-window-placeholder" id="chatWindowPlaceholder">
+                <i class="fas fa-comments"></i>
+                <h2>Select a conversation</h2>
+                <p>Choose from your friends list to start chatting.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- JavaScript -->
+    <script type="module">
+        // Firebase SDK Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, serverTimestamp, onSnapshot, orderBy, limit } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+            authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+            projectId: "andrew-cares-village-f4cb6",
+            storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+            messagingSenderId: "255087116955",
+            appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Global State
+        let currentAuthUser = null;
+        let currentAuthUserData = null;
+        let activeChatUnsubscribe = null;
+        let friendsUnsubscribe = null;
+        let friends = new Map();
+
+        // DOM Elements
+        const userNameNavEl = document.getElementById('userNameNav');
+        const userAvatarNavEl = document.getElementById('userAvatarNav');
+        const logoutButton = document.getElementById('logoutButton');
+        const conversationListBody = document.getElementById('conversationListBody');
+        const chatWindow = document.getElementById('chatWindow');
+        const messagingContainer = document.getElementById('messagingContainer');
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const mainNav = document.getElementById('mainNav');
+
+        // Mobile Menu Setup
+        function setupMobileMenu() {
+            mobileMenuToggle.addEventListener('click', () => {
+                mainNav.classList.toggle('mobile-open');
+                const icon = mobileMenuToggle.querySelector('i');
+                icon.className = mainNav.classList.contains('mobile-open') 
+                    ? 'fas fa-times' 
+                    : 'fas fa-bars';
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!mobileMenuToggle.contains(e.target) && !mainNav.contains(e.target)) {
+                    mainNav.classList.remove('mobile-open');
+                    const icon = mobileMenuToggle.querySelector('i');
+                    icon.className = 'fas fa-bars';
+                }
+            });
+
+            // Close mobile menu when window is resized to desktop
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 768) {
+                    mainNav.classList.remove('mobile-open');
+                    const icon = mobileMenuToggle.querySelector('i');
+                    icon.className = 'fas fa-bars';
+                }
+            });
+        }
+
+        setupMobileMenu();
+
+        // Authentication Observer
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentAuthUser = user;
+                const authUserDocRef = doc(db, "users", currentAuthUser.uid);
+                const authUserSnap = await getDoc(authUserDocRef);
+
+                if (authUserSnap.exists()) {
+                    currentAuthUserData = authUserSnap.data();
+                    updateHeaderUI();
+                    await loadFriends();
+
+                    // Check if we have a friendId in the URL
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const friendId = urlParams.get('friendId');
+
+                    if (friendId && friends.has(friendId)) {
+                        const friendData = friends.get(friendId);
+                        loadChatWindow(friendData);
+                        highlightConversation(friendId);
+                        showChatWindow();
+                    }
+                } else {
+                    window.location.href = 'index.html';
+                }
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        function updateHeaderUI() {
+            userNameNavEl.textContent = currentAuthUserData.name;
+            userAvatarNavEl.src = currentAuthUserData.avatarUrl || generateAvatar(currentAuthUserData.name);
+        }
+
+        // Generate avatar placeholder
+        function generateAvatar(name) {
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
+            const color = colors[Math.abs(name.split('').reduce((a, b) => a + b.charCodeAt(0), 0)) % colors.length];
+            const initials = name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 2);
+
+            return `data:image/svg+xml;base64,${btoa(`
+                <svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="50" height="50" fill="${color}" rx="25"/>
+                    <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="18" font-weight="bold" 
+                          text-anchor="middle" dy="0.35em" fill="white">${initials}</text>
+                </svg>
+            `)}`;
+        }
+
+        // Load Friends from Firebase
+        async function loadFriends() {
+            if (!currentAuthUser) return;
+
+            // Clean up existing listener
+            if (friendsUnsubscribe) {
+                friendsUnsubscribe();
+            }
+
+            try {
+                const friendsRef = collection(db, "users", currentAuthUser.uid, "friends");
+                const friendsQuery = query(friendsRef, where("status", "==", "accepted"));
+
+                friendsUnsubscribe = onSnapshot(friendsQuery, async (snapshot) => {
+                    friends.clear();
+
+                    const friendPromises = snapshot.docs.map(async (friendDoc) => {
+                        try {
+                            const friendId = friendDoc.id;
+                            const userDocRef = doc(db, "users", friendId);
+                            const userSnap = await getDoc(userDocRef);
+
+                            if (userSnap.exists()) {
+                                const userData = userSnap.data();
+                                friends.set(friendId, {
+                                    id: friendId,
+                                    ...userData,
+                                    ...friendDoc.data()
+                                });
+                            }
+                        } catch (error) {
+                            console.error(`Error loading friend ${friendDoc.id}:`, error);
+                        }
+                    });
+
+                    await Promise.allSettled(friendPromises);
+                    updateConversationsList();
+                });
+
+            } catch (error) {
+                console.error("Error loading friends:", error);
+                conversationListBody.innerHTML = '<p style="padding: 1.5rem; color: var(--text-secondary);">Error loading conversations.</p>';
+            }
+        }
+
+        // Update Conversations List
+        function updateConversationsList() {
+            if (friends.size === 0) {
+                conversationListBody.innerHTML = `
+                    <div style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <p>No friends to chat with yet.</p>
+                        <a href="friends.html" style="color: var(--color-primary); text-decoration: underline;">Add friends to start chatting</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const friendsArray = Array.from(friends.values()).sort((a, b) => a.name.localeCompare(b.name));
+
+            conversationListBody.innerHTML = friendsArray.map(friend => {
+                const avatarUrl = friend.avatarUrl || generateAvatar(friend.name);
+                return `
+                    <div class="conversation-item" data-friend-id="${friend.id}" onclick="startConversation('${friend.id}')">
+                        <img src="${avatarUrl}" alt="${friend.name}" class="convo-avatar">
+                        <div class="convo-details">
+                            <div class="convo-name">${escapeHtml(friend.name)}</div>
+                            <div class="last-message">Click to start chatting...</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Start Conversation
+        window.startConversation = function (friendId) {
+            const friendData = friends.get(friendId);
+            if (!friendData) return;
+
+            highlightConversation(friendId);
+            loadChatWindow(friendData);
+            showChatWindow();
+        };
+
+        function highlightConversation(friendId) {
+            document.querySelectorAll('.conversation-item').forEach(el => el.classList.remove('active'));
+            document.querySelector(`[data-friend-id="${friendId}"]`)?.classList.add('active');
+        }
+
+        function showChatWindow() {
+            messagingContainer.classList.add('show-chat');
+        }
+
+        window.showConversationList = function() {
+            messagingContainer.classList.remove('show-chat');
+            
+            // Clear active chat when going back
+            const placeholder = document.getElementById('chatWindowPlaceholder');
+            if (placeholder) {
+                chatWindow.innerHTML = placeholder.outerHTML;
+            }
+            
+            if (activeChatUnsubscribe) {
+                activeChatUnsubscribe();
+                activeChatUnsubscribe = null;
+            }
+        };
+
+        // Chat Window Logic
+        function loadChatWindow(friendData) {
+            if (activeChatUnsubscribe) {
+                activeChatUnsubscribe();
+            }
+
+            const avatarUrl = friendData.avatarUrl || generateAvatar(friendData.name);
+
+            chatWindow.innerHTML = `
+                <div class="chat-header">
+                    <button class="mobile-back-btn" onclick="showConversationList()" aria-label="Back to conversations">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <img src="${avatarUrl}" alt="${escapeHtml(friendData.name)}" class="convo-avatar">
+                    <h3>${escapeHtml(friendData.name)}</h3>
+                </div>
+                <div class="message-area" id="messageArea">
+                    <div class="message-list" id="messageList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Loading messages...
+                        </div>
+                    </div>
+                </div>
+                <form class="message-input-area" id="messageForm">
+                    <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off" required>
+                    <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            `;
+
+            const messageForm = document.getElementById('messageForm');
+            messageForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                sendMessage(friendData.id);
+            });
+
+            listenForMessages(friendData.id);
+        }
+
+        function getChatId(friendId) {
+            return currentAuthUser.uid < friendId
+                ? `${currentAuthUser.uid}_${friendId}`
+                : `${friendId}_${currentAuthUser.uid}`;
+        }
+
+        function listenForMessages(friendId) {
+            const chatId = getChatId(friendId);
+            const messagesRef = collection(db, "chats", chatId, "messages");
+            const q = query(messagesRef, orderBy("timestamp", "asc"), limit(50));
+
+            activeChatUnsubscribe = onSnapshot(q, (querySnapshot) => {
+                const messageList = document.getElementById('messageList');
+                const messageArea = document.getElementById('messageArea');
+                if (!messageList || !messageArea) return;
+
+                if (querySnapshot.empty) {
+                    messageList.innerHTML = `
+                        <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            <i class="fas fa-comment" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                            <p>No messages yet. Send the first message!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const messages = [];
+                querySnapshot.forEach(doc => {
+                    messages.push(doc.data());
+                });
+
+                messageList.innerHTML = messages.map(message => createMessageBubbleHTML(message)).join('');
+                
+                // Scroll to bottom to show newest messages
+                setTimeout(() => {
+                    messageArea.scrollTop = messageArea.scrollHeight;
+                }, 100);
+            }, (error) => {
+                console.error("Error listening to messages:", error);
+                const messageList = document.getElementById('messageList');
+                if (messageList) {
+                    messageList.innerHTML = '<div style="text-align: center; padding: 2rem; color: red;">Error loading messages. Please refresh.</div>';
+                }
+            });
+        }
+
+        function createMessageBubbleHTML(message) {
+            const isSent = message.senderId === currentAuthUser.uid;
+            const timestamp = message.timestamp ?
+                new Date(message.timestamp.seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) :
+                '';
+
+            const safeText = escapeHtml(message.text);
+
+            return `
+                <div class="message-bubble ${isSent ? 'sent' : 'received'}">
+                    ${safeText}
+                    ${timestamp ? `<div class="message-timestamp">${timestamp}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        async function sendMessage(friendId) {
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const messageArea = document.getElementById('messageArea');
+            const text = messageInput.value.trim();
+
+            if (!text) return;
+
+            sendBtn.disabled = true;
+            messageInput.disabled = true;
+            const originalText = messageInput.value;
+            messageInput.value = '';
+
+            const chatId = getChatId(friendId);
+            const messagesRef = collection(db, "chats", chatId, "messages");
+
+            try {
+                await addDoc(messagesRef, {
+                    text: text,
+                    senderId: currentAuthUser.uid,
+                    timestamp: serverTimestamp()
+                });
+
+                updateLastMessage(friendId, text);
+
+                if (messageArea) {
+                    setTimeout(() => {
+                        messageArea.scrollTop = messageArea.scrollHeight;
+                    }, 100);
+                }
+
+            } catch (error) {
+                console.error("Error sending message:", error);
+                messageInput.value = originalText;
+                alert("Could not send message. Please try again.");
+            } finally {
+                sendBtn.disabled = false;
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        function updateLastMessage(friendId, text) {
+            const conversationItem = document.querySelector(`[data-friend-id="${friendId}"]`);
+            if (conversationItem) {
+                const lastMessageEl = conversationItem.querySelector('.last-message');
+                if (lastMessageEl) {
+                    const preview = text.length > 30 ? text.substring(0, 30) + '...' : text;
+                    lastMessageEl.textContent = `You: ${preview}`;
+                }
+            }
+        }
+
+        // Logout
+        logoutButton.addEventListener('click', () => {
+            signOut(auth).then(() => {
+                window.location.href = 'index.html';
+            });
+        });
+
+        // Cleanup function
+        function cleanup() {
+            if (activeChatUnsubscribe) {
+                activeChatUnsubscribe();
+            }
+            if (friendsUnsubscribe) {
+                friendsUnsubscribe();
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', cleanup);
+
+        // Handle browser back button on mobile
+        window.addEventListener('popstate', () => {
+            if (window.innerWidth <= 768 && messagingContainer.classList.contains('show-chat')) {
+                showConversationList();
+            }
+        });
+
+        // Auto-resize message input on mobile
+        const messageInput = document.getElementById('messageInput');
+        if (messageInput && window.innerWidth <= 768) {
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+    </script>
+</body>
+
+</html>

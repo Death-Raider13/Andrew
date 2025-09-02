@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Andrew Cares Village</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #001F3F;
+            --secondary-color: #2ECC40;
+            --accent-color: #FF4136;
+            --background-color: #F4F2ED;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --card-bg: #FFFFFF;
+            --library-primary: #1a237e;
+            --color-secondary: #0d47a1;
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-top: 60px;
+        }
+
+        .main-header {
+            background-color: var(--card-bg);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Analytics Page Styles */
+
+/* KPI Section */
+.kpi-section {
+    background: linear-gradient(135deg, var(--library-primary), var(--color-secondary));
+    color: white;
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.kpi-card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.kpi-value {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.kpi-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Charts Section */
+.charts-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.chart-card {
+    background: var(--card-bg);
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Data Tables */
+.data-tables-section {
+    margin-top: 2rem;
+}
+
+.table-card {
+    background: var(--card-bg);
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+th, td {
+    padding: 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    background-color: var(--hover-bg);
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .charts-section {
+        grid-template-columns: 1fr;
+    }
+    
+    .data-tables-section {
+        margin-top: 1rem;
+    }
+}
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- KPI Section -->
+        <div class="kpi-section">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-value" id="totalUsers">0</div>
+                    <div class="kpi-label">Total Users</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="monthlyActiveUsers">0</div>
+                    <div class="kpi-label">Monthly Active Users</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="totalSubscribers">0</div>
+                    <div class="kpi-label">Total Subscribers</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="totalRevenue">$0</div>
+                    <div class="kpi-label">Total Revenue</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="newUsers">0</div>
+                    <div class="kpi-label">New Users (30 days)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <!-- User Growth Chart -->
+            <div class="chart-card">
+                <h3>User Growth Over Time</h3>
+                <canvas id="userGrowthChart"></canvas>
+            </div>
+
+            <!-- Membership Distribution -->
+            <div class="chart-card">
+                <h3>Membership Tier Distribution</h3>
+                <canvas id="membershipChart"></canvas>
+            </div>
+
+            <!-- Course Enrollment -->
+            <div class="chart-card">
+                <h3>Course Enrollment Stats</h3>
+                <canvas id="courseEnrollmentChart"></canvas>
+            </div>
+
+            <!-- Community Engagement -->
+            <div class="chart-card">
+                <h3>Community Engagement</h3>
+                <canvas id="engagementChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Data Tables -->
+        <div class="data-tables-section">
+            <!-- Recent Transactions -->
+            <div class="table-card">
+                <h3>Recent Transactions</h3>
+                <div class="table-container">
+                    <table id="transactionsTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Top Engaged Users -->
+            <div class="table-card">
+                <h3>Top Engaged Users</h3>
+                <div class="table-container">
+                    <table id="engagedUsersTable">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Posts</th>
+                                <th>Comments</th>
+                                <th>Engagement Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="engagedUsersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // analytics.js
+        class AnalyticsDashboard {
+            constructor() {
+                this.db = firebase.firestore();
+                this.statsRef = this.db.collection('statistics');
+                this.usersRef = this.db.collection('users');
+                this.coursesRef = this.db.collection('courses');
+                this.postsRef = this.db.collection('posts');
+
+                // Initialize charts
+                this.userGrowthChart = null;
+                this.membershipChart = null;
+                this.courseEnrollmentChart = null;
+                this.engagementChart = null;
+
+                this.initializeCharts();
+                this.setupRealtimeListeners();
+            }
+
+            async initializeCharts() {
+                // User Growth Chart
+                const ctx1 = document.getElementById('userGrowthChart').getContext('2d');
+                this.userGrowthChart = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Total Users',
+                            data: [],
+                            borderColor: 'rgb(75, 192, 192)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+                // Membership Distribution Chart
+                const ctx2 = document.getElementById('membershipChart').getContext('2d');
+                this.membershipChart = new Chart(ctx2, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Apprentice', 'Villager', 'Patron', 'Elder', 'Founder'],
+                        datasets: [{
+                            data: [],
+                            backgroundColor: [
+                                'rgba(255, 99, 132, 0.2)',
+                                'rgba(54, 162, 235, 0.2)',
+                                'rgba(75, 192, 192, 0.2)',
+                                'rgba(153, 102, 255, 0.2)',
+                                'rgba(255, 159, 64, 0.2)'
+                            ],
+                            borderColor: [
+                                'rgba(255, 99, 132, 1)',
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(153, 102, 255, 1)',
+                                'rgba(255, 159, 64, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true
+                    }
+                });
+
+                // Course Enrollment Chart
+                const ctx3 = document.getElementById('courseEnrollmentChart').getContext('2d');
+                this.courseEnrollmentChart = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Enrolled Students',
+                            data: [],
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+                // Community Engagement Chart
+                const ctx4 = document.getElementById('engagementChart').getContext('2d');
+                this.engagementChart = new Chart(ctx4, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'Posts',
+                                data: [],
+                                borderColor: 'rgb(75, 192, 192)',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Comments',
+                                data: [],
+                                borderColor: 'rgb(255, 99, 132)',
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            async setupRealtimeListeners() {
+                // Listen for statistics updates
+                this.statsRef.doc('dailyMetrics').onSnapshot(async (doc) => {
+                    if (doc.exists) {
+                        const metrics = doc.data();
+                        this.updateKPIs(metrics);
+                        this.updateUserGrowthChart(metrics.userGrowth);
+                        this.updateMembershipDistribution(metrics.membershipCounts);
+                        this.updateCourseEnrollment(metrics.courseStats);
+                        this.updateEngagementChart(metrics.engagement);
+                    }
+                });
+
+                // Listen for recent transactions
+                this.db.collection('transactions')
+                    .orderBy('timestamp', 'desc')
+                    .limit(10)
+                    .onSnapshot((snapshot) => {
+                        this.updateTransactionsTable(snapshot);
+                    });
+
+                // Listen for top engaged users
+                this.db.collection('users')
+                    .orderBy('engagementScore', 'desc')
+                    .limit(10)
+                    .onSnapshot((snapshot) => {
+                        this.updateEngagedUsersTable(snapshot);
+                    });
+            }
+
+            updateKPIs(metrics) {
+                document.getElementById('totalUsers').textContent = metrics.totalUsers;
+                document.getElementById('monthlyActiveUsers').textContent = metrics.monthlyActiveUsers;
+                document.getElementById('totalSubscribers').textContent = metrics.totalSubscribers;
+                document.getElementById('totalRevenue').textContent = `$${metrics.totalRevenue.toFixed(2)}`;
+                document.getElementById('newUsers').textContent = metrics.newUsers;
+            }
+
+            updateTransactionsTable(snapshot) {
+                const tbody = document.getElementById('transactionsBody');
+                tbody.innerHTML = '';
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                <td>${new Date(data.timestamp).toLocaleDateString()}</td>
+                <td>${data.user}</td>
+                <td>$${data.amount.toFixed(2)}</td>
+                <td>${data.status}</td>
+            `;
+                });
+            }
+
+            updateEngagedUsersTable(snapshot) {
+                const tbody = document.getElementById('engagedUsersBody');
+                tbody.innerHTML = '';
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                <td>${data.name}</td>
+                <td>${data.posts}</td>
+                <td>${data.comments}</td>
+                <td>${data.engagementScore}</td>
+            `;
+                });
+            }
+        }
+
+        // Initialize dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const dashboard = new AnalyticsDashboard();
+        });
+
+    </script>
+</body>
+
+</html>

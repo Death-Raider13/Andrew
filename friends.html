@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends Management - Andrew Cares Village</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Variables */
+        :root {
+            --primary-color: #B38B00;
+            --secondary-color: #001F3F;
+            --background-color: #F4F2ED;
+            --text-primary: #333333;
+            --text-secondary: #555555;
+            --card-bg: #FFFFFF;
+            --border-color: #EAEAEA;
+            --hover-bg: #F9F9F9;
+            --success-color: #4CAF50;
+            --danger-color: #D32F2F;
+            --warning-color: #FF9800;
+        }
+
+        /* Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header Styles */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+        }
+
+        .profile-name {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* Tabs Container */
+        .tabs-container {
+            margin: 2rem auto;
+            max-width: 1200px;
+            padding: 0 1rem;
+        }
+
+        .tabs-list {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Tab Panels */
+        .tabs-content {
+            background-color: var(--card-bg);
+            border-radius: 0 0 8px 8px;
+            border: 1px solid var(--border-color);
+            border-top: none;
+        }
+
+        .tab-panel {
+            display: none;
+            padding: 2rem;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Cards */
+        .friend-card,
+        .user-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .friend-card:hover,
+        .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .friend-header,
+        .user-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .friend-avatar,
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .friend-name,
+        .user-name {
+            font-size: 1.3rem;
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Actions */
+        .friend-actions,
+        .user-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.7rem 1.2rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #9c7a00;
+            transform: translateY(-1px);
+        }
+
+        .btn-destructive {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-destructive:hover {
+            background-color: #c92a24;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--text-secondary);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--success-color);
+        }
+
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        .notification.info {
+            background-color: var(--primary-color);
+        }
+
+        .notification.warning {
+            background-color: var(--warning-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: italic;
+            padding: 2rem;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Friend Status Indicators */
+        .friend-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        .status-online {
+            background-color: var(--success-color);
+            box-shadow: 0 0 8px var(--success-color);
+        }
+
+        .status-offline {
+            background-color: var(--text-secondary);
+        }
+
+        /* Filter Options */
+        .filter-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+        }
+
+        /* Pagination */
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        #pageInfo {
+            min-width: 80px;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-header {
+                padding: 1rem;
+            }
+
+            .tabs-list {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .tab {
+                width: 100%;
+                border-radius: 15px;
+            }
+
+            .friend-card,
+            .user-card {
+                margin: 1rem 0;
+            }
+
+            .friend-header,
+            .user-header {
+                padding: 1rem;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .search-box {
+                margin: 1rem 0;
+            }
+
+            .filter-options {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .friend-actions,
+            .user-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .notification-section {
+            position: relative;
+            margin-left: 1rem;
+        }
+
+        .notification-button {
+            position: relative;
+            cursor: pointer;
+            padding: 10px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .notification-button:hover {
+            transform: scale(1.1);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Footer Styles */
+        .footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            margin-top: 3rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .friend-card.incoming-request {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .request-status {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="profile-section">
+            <img id="profile-avatar"
+                src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNFQUVBRUEiLz4KPHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4PSI4IiB5PSI4Ij4KPHBhdGggZD0iTTEyIDEyQzE0LjIwOTEgMTIgMTYgMTAuMjA5MSAxNiA4QzE2IDUuNzkwODYgMTQuMjA5MSA0IDEyIDRDOS43OTA4NiA0IDggNS43OTA4NiA4IDhDOCAxMC4yMDkxIDkuNzkwODYgMTIgMTIgMTJaIiBmaWxsPSIjNzc3Ii8+CjxwYXRoIGQ9Ik0xMiAxNEM5LjMzIDEyIDQgMTUuMzQgNCAxOFYyMEgxMkgyMFYxOEMyMCAxNS4zNCAxNC42NyAxNCAyIDEySDEyWiIgZmlsbD0iIzc3NyIvPgo8L3N2Zz4KPC9zdmc+"
+                alt="Profile Avatar" class="profile-avatar">
+            <span id="profile-name" class="profile-name">Loading...</span>
+        </div>
+        <div class="notification-section">
+            <div class="notification-button">
+                <i class="fas fa-bell"></i>
+                <span class="notification-count">0</span>
+            </div>
+        </div>
+    </header>
+
+
+
+    <main class="main-content">
+        <div class="tabs-container">
+            <div class="tabs-list" role="tablist">
+                <button class="tab active" data-tab="my-friends" role="tab" aria-selected="true">My Friends</button>
+                <button class="tab" data-tab="pending-requests" role="tab">Pending Requests</button>
+                <button class="tab" data-tab="sent-requests" role="tab">Sent Requests</button>
+                <button class="tab" data-tab="find-friends" role="tab">Find Friends</button>
+            </div>
+
+            <div class="tabs-content">
+                <!-- My Friends Tab -->
+                <section id="my-friends" class="tab-panel active" role="tabpanel" aria-labelledby="my-friends-tab">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </section>
+
+                <!-- Pending Requests Tab -->
+                <section id="pending-requests" class="tab-panel" role="tabpanel" aria-labelledby="pending-requests-tab">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </section>
+
+                <!-- Sent Requests Tab -->
+                <section id="sent-requests" class="tab-panel" role="tabpanel" aria-labelledby="sent-requests-tab">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </section>
+
+                <!-- Find Friends Tab -->
+                <section id="find-friends" class="tab-panel" role="tabpanel" aria-labelledby="find-friends-tab">
+                    <div class="search-section">
+                        <div class="search-filters">
+                            <div class="search-box">
+                                <input type="text" id="search-input" placeholder="Search for friends..."
+                                    class="search-input">
+                                <i class="fas fa-search search-icon"></i>
+                            </div>
+                            <div class="filter-options">
+                                <select id="filterBy" class="filter-select">
+                                    <option value="name">Name</option>
+                                    <option value="email">Email</option>
+                                </select>
+                                <div class="pagination-controls">
+                                    <button id="prevPage" class="btn btn-secondary" disabled>
+                                        <i class="fas fa-chevron-left"></i> Previous
+                                    </button>
+                                    <span id="pageInfo">Page 1</span>
+                                    <button id="nextPage" class="btn btn-secondary" disabled>
+                                        <i class="fas fa-chevron-right"></i> Next
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="search-results">
+                            <div class="empty-state">Enter a search term to find friends</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script>
+        // Initialize Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+            authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+            projectId: "andrew-cares-village-f4cb6",
+            storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+            messagingSenderId: "255087116955",
+            appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // State Management
+        let currentUser = null;
+        let friends = new Map();
+        let pendingRequests = new Map();
+        let sentRequests = new Map();
+        let searchResults = [];
+        let allMembers = []; // Store all members for search
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let searchQuery = '';
+        let isLoading = false;
+
+        // Real-time listeners
+        let friendsListener = null;
+        let pendingListener = null;
+        let sentListener = null;
+
+        // DOM Elements
+        const tabsList = document.querySelector('.tabs-list');
+        const searchInput = document.querySelector('#search-input');
+
+        // Monitor Firebase connection status
+        function monitorConnectionStatus() {
+            if (currentUser && !currentUser.uid.startsWith('demo-user')) {
+                const connectedRef = db.collection('.info/connected');
+                connectedRef.onSnapshot((doc) => {
+                    if (doc.exists && doc.data().connected) {
+                        console.log('Firebase connected');
+                        // Reconnect listeners if needed
+                        if (!friendsListener || !pendingListener || !sentListener) {
+                            setupRealtimeListeners();
+                        }
+                    } else {
+                        console.log('Firebase disconnected');
+                        showNotification('Connection lost. Retrying...', 'warning');
+                    }
+                });
+            }
+        }
+
+        // Initialize the application
+        // Initialize the application
+        // Updated initApp function
+        async function initApp() {
+            try {
+                auth.onAuthStateChanged(async (user) => {
+                    try {
+                        if (user) {
+                            currentUser = user;
+                            console.log('User authenticated:', currentUser.uid);
+
+                            await loadUserData();
+                            await loadAllMembers();
+                            await initializePendingRequests();
+
+                            setupEventListeners();
+                            setupNotificationButtonListener(); // Add this
+
+                            // Set up listeners with delay to ensure everything is initialized
+                            setTimeout(() => {
+                                setupRealtimeListeners();
+                                setupNotificationListeners(); // Add this
+                            }, 1000);
+
+                        } else {
+                            // For demo purposes, create a mock user
+                            createMockUser();
+                        }
+                    } catch (error) {
+                        console.error('Error in auth state change handler:', error);
+                        showNotification('Authentication error. Using demo mode.', 'warning');
+                        createMockUser();
+                    }
+                });
+            } catch (error) {
+                console.error('Error initializing app:', error);
+                showNotification('Failed to initialize. Using demo mode.', 'error');
+                createMockUser();
+            }
+        }
+
+        // Add cleanup for notification listener
+        function cleanup() {
+            if (friendsListener) friendsListener();
+            if (pendingListener) pendingListener();
+            if (sentListener) sentListener();
+            if (window.notificationListener) window.notificationListener(); // Add this
+        }
+
+        // Add this new function
+        async function initializePendingRequests() {
+            console.log('1. Initializing pending requests');
+            try {
+                const pendingRequestsRef = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .where('status', '==', 'pending_from');
+
+                console.log('2. Querying Firestore for pending requests');
+                const snapshot = await pendingRequestsRef.get();
+                console.log('3. Received snapshot with', snapshot.docs.length, 'documents');
+
+                pendingRequests.clear();
+                snapshot.forEach(async (doc) => {
+                    console.log('4. Processing pending request from:', doc.data().name);
+                    const friendData = doc.data();
+                    const userRef = db.collection('users').doc(doc.id);
+                    const userData = await userRef.get();
+
+                    if (userData.exists) {
+                        console.log('5. Adding pending request to map');
+                        pendingRequests.set(doc.id, {
+                            id: doc.id,
+                            ...userData.data(),
+                            ...friendData
+                        });
+                    }
+                });
+
+                console.log('6. Pending requests map size:', pendingRequests.size);
+                renderPendingRequests();
+            } catch (error) {
+                console.error('Error initializing pending requests:', error);
+                showNotification('Error loading pending requests', 'error');
+            }
+        }
+
+        // Add this function after initApp()
+        // Enhanced notification listener setup
+        async function setupNotificationListeners() {
+            if (!currentUser || currentUser.uid.startsWith('demo-user')) return;
+
+            try {
+                console.log('Setting up notification listeners for user:', currentUser.uid);
+
+                // Listen for friend request notifications
+                const notificationListener = db.collection('notifications')
+                    .where('userId', '==', currentUser.uid)
+                    .where('type', '==', 'friend_request')
+                    .where('status', '==', 'unread')
+                    .onSnapshot(async (snapshot) => {
+                        try {
+                            console.log('Notification snapshot received:', snapshot.docs.length, 'notifications');
+
+                            const notifications = snapshot.docs.map(doc => ({
+                                id: doc.id,
+                                ...doc.data()
+                            }));
+
+                            // Update notification button in header
+                            updateNotificationButton(notifications.length);
+
+                            // Show real-time notification for new friend requests
+                            snapshot.docChanges().forEach((change) => {
+                                if (change.type === 'added') {
+                                    const notificationData = change.doc.data();
+                                    console.log('New friend request notification:', notificationData);
+
+                                    showNotification(
+                                        `${notificationData.fromUserName} sent you a friend request`,
+                                        'info'
+                                    );
+                                }
+                            });
+
+                            // Refresh pending requests if that tab is active
+                            if (document.querySelector('#pending-requests.active')) {
+                                console.log('Refreshing pending requests display');
+                                await refreshPendingRequests();
+                            }
+
+                        } catch (error) {
+                            console.error('Error processing notifications:', error);
+                        }
+                    }, (error) => {
+                        console.error('Notification listener error:', error);
+                        showNotification('Connection issue with notifications', 'warning');
+                        // Retry after 5 seconds
+                        setTimeout(() => {
+                            if (currentUser && !currentUser.uid.startsWith('demo-user')) {
+                                setupNotificationListeners();
+                            }
+                        }, 5000);
+                    });
+
+                // Store listener for cleanup
+                window.notificationListener = notificationListener;
+
+            } catch (error) {
+                console.error('Error setting up notification listeners:', error);
+            }
+        }
+
+        // Function to update the notification button
+        function updateNotificationButton(count) {
+            const notificationButton = document.querySelector('.notification-button');
+            if (notificationButton) {
+                const hasNotifications = count > 0;
+                notificationButton.innerHTML = `
+            <i class="fas fa-bell ${hasNotifications ? 'text-yellow-500' : ''}"></i>
+            ${hasNotifications ? `<span class="notification-count">${count}</span>` : ''}
+        `;
+
+                // Add pulse animation for new notifications
+                if (hasNotifications) {
+                    notificationButton.classList.add('animate-pulse');
+                    setTimeout(() => {
+                        notificationButton.classList.remove('animate-pulse');
+                    }, 3000);
+                }
+            }
+        }
+
+        // Function to refresh pending requests
+        async function refreshPendingRequests() {
+            try {
+                console.log('Refreshing pending requests from Firestore...');
+
+                const pendingRequestsRef = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .where('status', '==', 'pending_from');
+
+                const snapshot = await pendingRequestsRef.get();
+                console.log('Found', snapshot.docs.length, 'pending requests');
+
+                pendingRequests.clear();
+
+                const requestPromises = snapshot.docs.map(async (doc) => {
+                    try {
+                        const friendData = doc.data();
+                        const userRef = db.collection('users').doc(doc.id);
+                        const userData = await userRef.get();
+
+                        if (userData.exists) {
+                            pendingRequests.set(doc.id, {
+                                id: doc.id,
+                                ...userData.data(),
+                                ...friendData
+                            });
+                        }
+                    } catch (error) {
+                        console.warn('Error loading pending request data:', error);
+                    }
+                });
+
+                await Promise.allSettled(requestPromises);
+                console.log('Pending requests updated. Total:', pendingRequests.size);
+
+                renderPendingRequests();
+
+            } catch (error) {
+                console.error('Error refreshing pending requests:', error);
+            }
+        }
+
+        // Enhanced notification button click handler
+        function setupNotificationButtonListener() {
+            document.querySelector('.notification-button')?.addEventListener('click', async () => {
+                try {
+                    console.log('Notification button clicked');
+
+                    // Switch to pending requests tab
+                    await switchTab('pending-requests');
+
+                    // Mark notifications as read
+                    await markNotificationsAsRead();
+
+                } catch (error) {
+                    console.error('Error handling notification click:', error);
+                    showNotification('Error handling notification click', 'error');
+                }
+            });
+        }
+
+        // Function to mark notifications as read
+        async function markNotificationsAsRead() {
+            if (!currentUser || currentUser.uid.startsWith('demo-user')) return;
+
+            try {
+                const notificationsRef = db.collection('notifications')
+                    .where('userId', '==', currentUser.uid)
+                    .where('type', '==', 'friend_request')
+                    .where('status', '==', 'unread');
+
+                const snapshot = await notificationsRef.get();
+
+                if (!snapshot.empty) {
+                    const batch = db.batch();
+                    snapshot.docs.forEach(doc => {
+                        batch.update(doc.ref, { status: 'read' });
+                    });
+                    await batch.commit();
+
+                    // Update notification button
+                    updateNotificationButton(0);
+                }
+            } catch (error) {
+                console.error('Error marking notifications as read:', error);
+            }
+        }
+
+        // Add this function after setupNotificationListeners()
+        function setupPendingRequestsUI() {
+            const pendingRequestsTab = document.querySelector('[data-tab="pending-requests"]');
+            if (pendingRequestsTab) {
+                pendingRequestsTab.addEventListener('click', async () => {
+                    try {
+                        await switchTab('pending-requests');
+                        renderPendingRequests();
+                    } catch (error) {
+                        console.error('Error loading pending requests:', error);
+                        showNotification('Error loading pending requests', 'error');
+                    }
+                });
+            }
+        }
+
+        // Add this event listener after setupPendingRequestsUI()
+        document.querySelector('.notification-button')?.addEventListener('click', async () => {
+            try {
+                const pendingRequestsTab = document.querySelector('[data-tab="pending-requests"]');
+                if (pendingRequestsTab) {
+                    pendingRequestsTab.click();
+                }
+            } catch (error) {
+                console.error('Error handling notification click:', error);
+                showNotification('Error handling notification click', 'error');
+            }
+        });
+
+        // Create mock user for demo
+        function createMockUser() {
+            currentUser = {
+                uid: 'demo-user-' + Math.random().toString(36).substr(2, 9),
+                displayName: 'Demo User',
+                email: 'demo@example.com'
+            };
+
+            updateProfileInfo({
+                name: currentUser.displayName,
+                email: currentUser.email
+            });
+
+            setupEventListeners();
+            setupMockData();
+        }
+
+        // Setup mock data for demo
+        async function setupMockData() {
+            // Create mock members (all users in the system)
+            allMembers = [
+                { id: 'user1', name: 'John Doe', email: 'john@example.com' },
+                { id: 'user2', name: 'Jane Smith', email: 'jane@example.com' },
+                { id: 'user3', name: 'Mike Johnson', email: 'mike@example.com' },
+                { id: 'user4', name: 'Sarah Wilson', email: 'sarah@example.com' },
+                { id: 'user5', name: 'David Brown', email: 'david@example.com' },
+                { id: 'user6', name: 'Emma Davis', email: 'emma@example.com' },
+                { id: 'user7', name: 'Alex Miller', email: 'alex@example.com' },
+                { id: 'user8', name: 'Lisa Anderson', email: 'lisa@example.com' }
+            ];
+
+            // Create mock friends data
+            const mockFriends = [
+                { id: 'friend1', name: 'Alice Johnson', email: 'alice@example.com', status: 'accepted' },
+                { id: 'friend2', name: 'Bob Smith', email: 'bob@example.com', status: 'accepted' }
+            ];
+
+            const mockPending = [
+                { id: 'user5', name: 'David Brown', email: 'david@example.com', status: 'pending_from' }
+            ];
+
+            const mockSent = [
+                { id: 'user6', name: 'Emma Davis', email: 'emma@example.com', status: 'pending_to' }
+            ];
+
+            // Populate maps
+            mockFriends.forEach(friend => friends.set(friend.id, friend));
+            mockPending.forEach(req => pendingRequests.set(req.id, req));
+            mockSent.forEach(req => sentRequests.set(req.id, req));
+
+            // Load initial tab content
+            await loadTabContent('my-friends');
+        }
+
+        // Load all members from Firebase
+        async function loadAllMembers(retryCount = 0) {
+            try {
+                if (currentUser.uid.startsWith('demo-user')) {
+                    // Mock data already loaded in setupMockData
+                    return;
+                }
+
+                const usersRef = db.collection('users');
+                const snapshot = await usersRef.get();
+
+                allMembers = snapshot.docs
+                    .map(doc => ({ id: doc.id, ...doc.data() }))
+                    .filter(user => user.id !== currentUser.uid); // Exclude current user
+
+            } catch (error) {
+                console.error('Error loading members:', error);
+                if (retryCount < 3) {
+                    setTimeout(() => loadAllMembers(retryCount + 1), 2000);
+                } else {
+                    showNotification('Error loading members. Some features may not work properly.', 'error');
+                }
+            }
+        }
+
+        // Load user data with error handling and retry
+        async function loadUserData(retryCount = 0) {
+            try {
+                const userRef = db.collection('users').doc(currentUser.uid);
+                const userSnap = await userRef.get();
+
+                if (userSnap.exists) {
+                    const userData = userSnap.data();
+                    updateProfileInfo(userData);
+                    return userData;
+                } else if (retryCount < 3) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    return loadUserData(retryCount + 1);
+                } else {
+                    const defaultUserData = {
+                        name: currentUser.displayName || 'New User',
+                        email: currentUser.email,
+                        nameLower: (currentUser.displayName || 'New User').toLowerCase(),
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        avatarUrl: currentUser.photoURL || null
+                    };
+                    await userRef.set(defaultUserData);
+                    updateProfileInfo(defaultUserData);
+                    return defaultUserData;
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showNotification('Error loading user data. Please refresh the page.', 'error');
+                throw error;
+            }
+        }
+
+        // Update profile information in the UI
+        function updateProfileInfo(userData) {
+            const profileName = document.getElementById('profile-name');
+            const profileAvatar = document.getElementById('profile-avatar');
+
+            if (profileName) profileName.textContent = userData.name || currentUser.displayName || 'User';
+            if (profileAvatar && userData.avatarUrl) {
+                profileAvatar.src = userData.avatarUrl;
+            }
+        }
+
+        // Setup real-time listeners for Firebase
+        function setupRealtimeListeners() {
+            if (!currentUser || currentUser.uid.startsWith('demo-user')) return;
+
+            // Clear existing listeners first
+            cleanup();
+
+            try {
+                // Listen to friends with better error handling
+                friendsListener = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .where('status', '==', 'accepted')
+                    .onSnapshot(async (snapshot) => {
+                        try {
+                            friends.clear();
+
+                            const friendPromises = snapshot.docs.map(async (doc) => {
+                                try {
+                                    const friendData = doc.data();
+                                    const userDoc = await db.collection('users').doc(doc.id).get();
+                                    if (userDoc.exists) {
+                                        friends.set(doc.id, {
+                                            id: doc.id,
+                                            ...userDoc.data(),
+                                            ...friendData
+                                        });
+                                    }
+                                } catch (docError) {
+                                    console.warn(`Failed to load friend data for ${doc.id}:`, docError);
+                                }
+                            });
+
+                            await Promise.allSettled(friendPromises);
+
+                            if (document.querySelector('#my-friends.active')) {
+                                renderFriendsList();
+                            }
+                        } catch (snapshotError) {
+                            console.error('Error processing friends snapshot:', snapshotError);
+                        }
+                    }, (error) => {
+                        console.error('Friends listener error:', error);
+                        // Retry logic
+                        setTimeout(() => {
+                            if (currentUser && !currentUser.uid.startsWith('demo-user')) {
+                                console.log('Retrying friends listener...');
+                                setupFriendsListener();
+                            }
+                        }, 5000);
+                    });
+
+                // Similar pattern for pending requests
+                pendingListener = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .where('status', '==', 'pending_from')
+                    .onSnapshot(async (snapshot) => {
+                        try {
+                            pendingRequests.clear();
+
+                            const requestPromises = snapshot.docs.map(async (doc) => {
+                                try {
+                                    const requestData = doc.data();
+                                    const userDoc = await db.collection('users').doc(doc.id).get();
+                                    if (userDoc.exists) {
+                                        pendingRequests.set(doc.id, {
+                                            id: doc.id,
+                                            ...userDoc.data(),
+                                            ...requestData
+                                        });
+                                    }
+                                } catch (docError) {
+                                    console.warn(`Failed to load pending request data for ${doc.id}:`, docError);
+                                }
+                            });
+
+                            await Promise.allSettled(requestPromises);
+
+                            if (document.querySelector('#pending-requests.active')) {
+                                renderPendingRequests();
+                            }
+                        } catch (snapshotError) {
+                            console.error('Error processing pending requests snapshot:', snapshotError);
+                        }
+                    }, (error) => {
+                        console.error('Pending requests listener error:', error);
+                        setTimeout(() => {
+                            if (currentUser && !currentUser.uid.startsWith('demo-user')) {
+                                setupPendingListener();
+                            }
+                        }, 5000);
+                    });
+
+                // Similar pattern for sent requests
+                sentListener = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .where('status', '==', 'pending_to')
+                    .onSnapshot(async (snapshot) => {
+                        try {
+                            sentRequests.clear();
+
+                            const requestPromises = snapshot.docs.map(async (doc) => {
+                                try {
+                                    const requestData = doc.data();
+                                    const userDoc = await db.collection('users').doc(doc.id).get();
+                                    if (userDoc.exists) {
+                                        sentRequests.set(doc.id, {
+                                            id: doc.id,
+                                            ...userDoc.data(),
+                                            ...requestData
+                                        });
+                                    }
+                                } catch (docError) {
+                                    console.warn(`Failed to load sent request data for ${doc.id}:`, docError);
+                                }
+                            });
+
+                            await Promise.allSettled(requestPromises);
+
+                            if (document.querySelector('#sent-requests.active')) {
+                                renderSentRequests();
+                            }
+                        } catch (snapshotError) {
+                            console.error('Error processing sent requests snapshot:', snapshotError);
+                        }
+                    }, (error) => {
+                        console.error('Sent requests listener error:', error);
+                        setTimeout(() => {
+                            if (currentUser && !currentUser.uid.startsWith('demo-user')) {
+                                setupSentListener();
+                            }
+                        }, 5000);
+                    });
+
+            } catch (error) {
+                console.error('Error setting up real-time listeners:', error);
+                showNotification('Connection issues detected. Some features may be limited.', 'warning');
+            }
+        }
+        // Individual listener setup functions for retry logic
+        function setupFriendsListener() {
+            if (friendsListener) friendsListener(); // Clean up existing listener
+
+            friendsListener = db.collection('users')
+                .doc(currentUser.uid)
+                .collection('friends')
+                .where('status', '==', 'accepted')
+                .onSnapshot(async (snapshot) => {
+                    try {
+                        friends.clear();
+                        const friendPromises = snapshot.docs.map(async (doc) => {
+                            try {
+                                const friendData = doc.data();
+                                const userDoc = await db.collection('users').doc(doc.id).get();
+                                if (userDoc.exists) {
+                                    friends.set(doc.id, {
+                                        id: doc.id,
+                                        ...userDoc.data(),
+                                        ...friendData
+                                    });
+                                }
+                            } catch (docError) {
+                                console.warn(`Failed to load friend data for ${doc.id}:`, docError);
+                            }
+                        });
+                        await Promise.allSettled(friendPromises);
+                        if (document.querySelector('#my-friends.active')) {
+                            renderFriendsList();
+                        }
+                    } catch (snapshotError) {
+                        console.error('Error processing friends snapshot:', snapshotError);
+                    }
+                }, (error) => {
+                    console.error('Friends listener error:', error);
+                });
+        }
+
+        function setupPendingListener() {
+            if (pendingListener) pendingListener();
+
+            pendingListener = db.collection('users')
+                .doc(currentUser.uid)
+                .collection('friends')
+                .where('status', '==', 'pending_from')
+                .onSnapshot(async (snapshot) => {
+                    try {
+                        pendingRequests.clear();
+                        const requestPromises = snapshot.docs.map(async (doc) => {
+                            try {
+                                const requestData = doc.data();
+                                const userDoc = await db.collection('users').doc(doc.id).get();
+                                if (userDoc.exists) {
+                                    pendingRequests.set(doc.id, {
+                                        id: doc.id,
+                                        ...userDoc.data(),
+                                        ...requestData
+                                    });
+                                }
+                            } catch (docError) {
+                                console.warn(`Failed to load pending request data for ${doc.id}:`, docError);
+                            }
+                        });
+                        await Promise.allSettled(requestPromises);
+                        if (document.querySelector('#pending-requests.active')) {
+                            renderPendingRequests();
+                        }
+                    } catch (snapshotError) {
+                        console.error('Error processing pending requests snapshot:', snapshotError);
+                    }
+                }, (error) => {
+                    console.error('Pending requests listener error:', error);
+                });
+        }
+
+        function setupSentListener() {
+            if (sentListener) sentListener();
+
+            sentListener = db.collection('users')
+                .doc(currentUser.uid)
+                .collection('friends')
+                .where('status', '==', 'pending_to')
+                .onSnapshot(async (snapshot) => {
+                    try {
+                        sentRequests.clear();
+                        const requestPromises = snapshot.docs.map(async (doc) => {
+                            try {
+                                const requestData = doc.data();
+                                const userDoc = await db.collection('users').doc(doc.id).get();
+                                if (userDoc.exists) {
+                                    sentRequests.set(doc.id, {
+                                        id: doc.id,
+                                        ...userDoc.data(),
+                                        ...requestData
+                                    });
+                                }
+                            } catch (docError) {
+                                console.warn(`Failed to load sent request data for ${doc.id}:`, docError);
+                            }
+                        });
+                        await Promise.allSettled(requestPromises);
+                        if (document.querySelector('#sent-requests.active')) {
+                            renderSentRequests();
+                        }
+                    } catch (snapshotError) {
+                        console.error('Error processing sent requests snapshot:', snapshotError);
+                    }
+                }, (error) => {
+                    console.error('Sent requests listener error:', error);
+                });
+        }
+        // Setup event listeners
+        function setupEventListeners() {
+            tabsList.addEventListener('click', handleTabClick);
+            searchInput.addEventListener('input', debounce(handleSearch, 300));
+
+            // Pagination
+            const prevBtn = document.getElementById('prevPage');
+            const nextBtn = document.getElementById('nextPage');
+
+            prevBtn?.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    handleSearch();
+                }
+            });
+
+            nextBtn?.addEventListener('click', () => {
+                currentPage++;
+                handleSearch();
+            });
+        }
+
+        // Debounce function to limit API calls
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Handle tab clicks
+        function handleTabClick(event) {
+            if (event.target.classList.contains('tab')) {
+                const tabId = event.target.getAttribute('data-tab');
+                switchTab(tabId);
+            }
+        }
+
+        // Switch tabs
+        async function switchTab(activeTabId) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-tab') === activeTabId) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Update tab panels
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            const activePanel = document.querySelector(`#${activeTabId}`);
+            if (activePanel) {
+                activePanel.classList.add('active');
+                await loadTabContent(activeTabId);
+            }
+        }
+
+        // Load tab content
+        async function loadTabContent(tabId) {
+            switch (tabId) {
+                case 'my-friends':
+                    renderFriendsList();
+                    break;
+                case 'pending-requests':
+                    renderPendingRequests();
+                    break;
+                case 'sent-requests':
+                    renderSentRequests();
+                    break;
+                case 'find-friends':
+                    // Content is dynamic based on search, reset search results
+                    if (!searchInput.value.trim()) {
+                        document.querySelector('.search-results').innerHTML =
+                            '<div class="empty-state">Enter a search term to find friends</div>';
+                    }
+                    break;
+            }
+        }
+
+        // Render friends list
+        function renderFriendsList() {
+            const content = document.querySelector('#my-friends');
+            const friendsArray = Array.from(friends.values());
+
+            content.innerHTML = friendsArray.length === 0
+                ? '<div class="empty-state">No friends yet. Use the "Find Friends" tab to connect with others!</div>'
+                : friendsArray.map(friend => `
+                    <div class="friend-card">
+                        <div class="friend-header">
+                            <img src="${friend.avatarUrl || generateAvatar(friend.name)}" 
+                                 alt="${friend.name}" 
+                                 class="friend-avatar">
+                            <div>
+                                <h3 class="friend-name">${friend.name}</h3>
+                                <p style="color: var(--text-secondary); font-size: 0.9rem;">${friend.email}</p>
+                            </div>
+                        </div>
+                        <div class="friend-actions">
+                            <button onclick="handleSendMessage('${friend.id}')" 
+                                    class="btn btn-primary">
+                                <i class="fas fa-message"></i> Send Message
+                            </button>
+                            <button onclick="handleRemoveFriend('${friend.id}')" 
+                                    class="btn btn-destructive">
+                                <i class="fas fa-user-minus"></i> Remove Friend
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        // Render pending requests
+        function renderPendingRequests() {
+            console.log('1. Starting renderPendingRequests');
+            const content = document.querySelector('#pending-requests');
+            console.log('2. Found content element:', content);
+
+            const requestsArray = Array.from(pendingRequests.values());
+            console.log('3. Pending requests count:', requestsArray.length);
+            console.log('4. Pending requests data:', requestsArray);
+
+            content.innerHTML = requestsArray.length === 0
+                ? '<div class="empty-state">No pending friend requests</div>'
+                : requestsArray.map(request => {
+                    const isIncoming = request.status === 'pending_from';
+                    console.log('5. Processing request:', {
+                        name: request.name,
+                        status: request.status,
+                        isIncoming: isIncoming
+                    });
+
+                    return `
+                <div class="friend-card ${isIncoming ? 'incoming-request' : ''}">
+                    <div class="friend-header">
+                        <img src="${request.avatarUrl || generateAvatar(request.name)}" 
+                             alt="${request.name}" 
+                             class="friend-avatar">
+                        <div>
+                            <h3 class="friend-name">${request.name}</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">${request.email}</p>
+                            ${isIncoming
+                            ? '<p class="request-status">Requested to be friends with you</p>'
+                            : '<p class="request-status">You requested friendship</p>'}
+                        </div>
+                    </div>
+                    <div class="friend-actions">
+                        ${isIncoming
+                            ? `
+                                <button onclick="handleAcceptRequest('${request.id}')" 
+                                        class="btn btn-primary">
+                                    <i class="fas fa-check"></i> Accept
+                                </button>
+                                <button onclick="handleDeclineRequest('${request.id}')" 
+                                        class="btn btn-destructive">
+                                    <i class="fas fa-times"></i> Decline
+                                </button>
+                            `
+                            : `
+                                <button onclick="handleCancelRequest('${request.id}')" 
+                                        class="btn btn-destructive">
+                                    <i class="fas fa-times"></i> Cancel Request
+                                </button>
+                            `}
+                    </div>
+                </div>
+            `;
+                }).join('');
+
+            console.log('6. Finished rendering pending requests');
+        }
+
+        // Render sent requests
+        function renderSentRequests() {
+            const content = document.querySelector('#sent-requests');
+            const requestsArray = Array.from(sentRequests.values());
+
+            content.innerHTML = requestsArray.length === 0
+                ? '<div class="empty-state">No sent friend requests</div>'
+                : requestsArray.map(request => `
+                    <div class="friend-card">
+                        <div class="friend-header">
+                            <img src="${request.avatarUrl || generateAvatar(request.name)}" 
+                                 alt="${request.name}" 
+                                 class="friend-avatar">
+                            <div>
+                                <h3 class="friend-name">${request.name}</h3>
+                                <p style="color: var(--text-secondary); font-size: 0.9rem;">${request.email}</p>
+                            </div>
+                        </div>
+                        <div class="friend-actions">
+                            <button onclick="handleCancelRequest('${request.id}')" 
+                                    class="btn btn-destructive">
+                                <i class="fas fa-times"></i> Cancel Request
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        // Handle search - Updated to search through all members
+        async function handleSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            searchQuery = searchTerm;
+
+            if (!searchTerm) {
+                document.querySelector('.search-results').innerHTML =
+                    '<div class="empty-state">Enter a search term to find friends</div>';
+                currentPage = 1;
+                updatePaginationControls();
+                return;
+            }
+
+            if (isLoading) return;
+
+            isLoading = true;
+            document.querySelector('.search-results').innerHTML =
+                '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                await performSearch(searchTerm);
+            } catch (error) {
+                console.error('Search error:', error);
+                showNotification('Error searching for users', 'error');
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        // Perform search through all members
+        async function performSearch(searchTerm) {
+            try {
+                // Filter members based on search term
+                const filteredMembers = allMembers.filter(member =>
+                    member.name.toLowerCase().includes(searchTerm) ||
+                    member.email.toLowerCase().includes(searchTerm)
+                );
+
+                // Apply pagination
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const endIndex = startIndex + itemsPerPage;
+                searchResults = filteredMembers.slice(startIndex, endIndex);
+
+                renderSearchResults(filteredMembers.length);
+                updatePaginationControls(filteredMembers.length);
+            } catch (error) {
+                console.error('Error performing search:', error);
+                showNotification('Error performing search', 'error');
+            }
+        }
+
+        // Render search results
+        function renderSearchResults(totalResults = 0) {
+            const content = document.querySelector('.search-results');
+
+            if (searchResults.length === 0 && totalResults === 0) {
+                content.innerHTML = '<div class="empty-state">No users found matching your search</div>';
+                return;
+            }
+
+            // Filter out existing connections
+            const existingConnections = new Set([
+                ...friends.keys(),
+                ...pendingRequests.keys(),
+                ...sentRequests.keys()
+            ]);
+
+            const availableUsers = searchResults.filter(user => !existingConnections.has(user.id));
+
+            if (availableUsers.length === 0 && searchResults.length > 0) {
+                content.innerHTML = '<div class="empty-state">All search results are already in your network.</div>';
+                return;
+            }
+
+            content.innerHTML = availableUsers.map(user => {
+                const connectionStatus = getConnectionStatus(user.id);
+                return `
+                    <div class="user-card">
+                        <div class="user-header">
+                            <img src="${user.avatarUrl || generateAvatar(user.name)}" 
+                                 alt="${user.name}" 
+                                 class="user-avatar">
+                            <div>
+                                <h3 class="user-name">${user.name}</h3>
+                                <p style="color: var(--text-secondary); font-size: 0.9rem;">${user.email}</p>
+                                ${connectionStatus ? `<p style="color: var(--primary-color); font-size: 0.8rem; font-style: italic;">${connectionStatus}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="user-actions">
+                            ${generateActionButton(user.id)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Get connection status for a user
+        function getConnectionStatus(userId) {
+            if (friends.has(userId)) return 'Already friends';
+            if (pendingRequests.has(userId)) return 'Pending request from them';
+            if (sentRequests.has(userId)) return 'Request sent';
+            return null;
+        }
+
+        // Generate appropriate action button based on connection status
+        function generateActionButton(userId) {
+            if (friends.has(userId)) {
+                return `
+                    <button onclick="handleSendMessage('${userId}')" class="btn btn-primary">
+                        <i class="fas fa-message"></i> Send Message
+                    </button>
+                `;
+            }
+            if (pendingRequests.has(userId)) {
+                return `
+                    <button onclick="handleAcceptRequest('${userId}')" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Accept Request
+                    </button>
+                `;
+            }
+            if (sentRequests.has(userId)) {
+                return `
+                    <button onclick="handleCancelRequest('${userId}')" class="btn btn-destructive">
+                        <i class="fas fa-times"></i> Cancel Request
+                    </button>
+                `;
+            }
+            return `
+                <button onclick="handleAddFriend('${userId}')" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Add Friend
+                </button>
+            `;
+        }
+
+        // Update pagination controls
+        function updatePaginationControls(totalResults = 0) {
+            const prevBtn = document.getElementById('prevPage');
+            const nextBtn = document.getElementById('nextPage');
+            const pageInfo = document.getElementById('pageInfo');
+
+            const totalPages = Math.ceil(totalResults / itemsPerPage);
+
+            if (prevBtn) prevBtn.disabled = currentPage === 1;
+            if (nextBtn) nextBtn.disabled = currentPage >= totalPages || totalResults === 0;
+            if (pageInfo) {
+                pageInfo.textContent = totalResults > 0 ?
+                    `Page ${currentPage} of ${totalPages}` :
+                    'Page 1';
+            }
+        }
+
+        // Friend action handlers
+
+
+        async function handleAddFriend(userId) {
+            if (!checkRateLimit()) return;
+
+            const button = document.querySelector(`button[onclick="handleAddFriend('${userId}')"]`);
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            }
+
+            try {
+                if (currentUser.uid.startsWith('demo-user')) {
+                    const user = allMembers.find(u => u.id === userId);
+                    if (user) {
+                        sentRequests.set(userId, { ...user, status: 'pending_to' });
+                        showNotification(`Friend request sent to ${user.name}`, 'success');
+                        renderSearchResults();
+                    }
+                    return;
+                }
+
+                console.log('Starting friend request process');
+
+                // Get current user data for the notification
+                const currentUserDoc = await db.collection('users').doc(currentUser.uid).get();
+                const currentUserData = currentUserDoc.data();
+
+                // Use a batch to ensure both operations succeed or fail together
+                const batch = db.batch();
+
+                // Write to sender's friends collection (pending_to)
+                const senderFriendRef = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .doc(userId);
+
+                batch.set(senderFriendRef, {
+                    status: 'pending_to',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                // Write to recipient's friends collection (pending_from) 
+                const recipientFriendRef = db.collection('users')
+                    .doc(userId)
+                    .collection('friends')
+                    .doc(currentUser.uid);
+
+                batch.set(recipientFriendRef, {
+                    status: 'pending_from',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                // Create notification for recipient
+                const notificationRef = db.collection('notifications').doc();
+                batch.set(notificationRef, {
+                    userId: userId,
+                    type: 'friend_request',
+                    fromUserId: currentUser.uid,
+                    fromUserName: currentUserData.name || currentUser.displayName || 'Unknown User',
+                    fromUserEmail: currentUserData.email || currentUser.email,
+                    message: `${currentUserData.name || currentUser.displayName} sent you a friend request`,
+                    status: 'unread',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                // Commit all operations together
+                await batch.commit();
+                console.log('Friend request sent successfully');
+
+                const user = allMembers.find(u => u.id === userId);
+                showNotification(`Friend request sent to ${user?.name || 'user'}`, 'success');
+
+                if (user) {
+                    sentRequests.set(userId, { ...user, status: 'pending_to' });
+                }
+
+                renderSearchResults();
+
+            } catch (error) {
+                console.error('Error sending friend request:', error);
+                showNotification('Error sending friend request: ' + error.message, 'error');
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-user-plus"></i> Add Friend';
+                }
+            }
+        }
+
+        async function handleAcceptRequest(userId) {
+            if (!checkRateLimit()) return;
+
+            const button = document.querySelector(`button[onclick="handleAcceptRequest('${userId}')"]`);
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Accepting...';
+            }
+
+            try {
+                if (currentUser.uid.startsWith('demo-user')) {
+                    // Mock accept for demo
+                    const request = pendingRequests.get(userId);
+                    if (request) {
+                        friends.set(userId, { ...request, status: 'accepted' });
+                        pendingRequests.delete(userId);
+                        showNotification(`You are now friends with ${request.name}`, 'success');
+
+                        // Update displays
+                        renderPendingRequests();
+                        if (document.querySelector('#my-friends.active')) {
+                            renderFriendsList();
+                        }
+                        if (document.querySelector('#find-friends.active') && searchQuery) {
+                            await performSearch(searchQuery);
+                        }
+                    }
+                    return;
+                }
+
+                // Real Firebase operation
+                const batch = db.batch();
+
+                const currentUserFriendRef = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .doc(userId);
+
+                const targetUserFriendRef = db.collection('users')
+                    .doc(userId)
+                    .collection('friends')
+                    .doc(currentUser.uid);
+
+                batch.update(currentUserFriendRef, {
+                    status: 'accepted',
+                    acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                batch.update(targetUserFriendRef, {
+                    status: 'accepted',
+                    acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                await batch.commit();
+
+                const user = pendingRequests.get(userId);
+                showNotification(`You are now friends with ${user?.name || 'user'}`, 'success');
+
+            } catch (error) {
+                console.error('Error accepting friend request:', error);
+                showNotification('Error accepting friend request', 'error');
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-check"></i> Accept';
+                }
+            }
+        }
+
+        async function handleDeclineRequest(userId) {
+            if (!checkRateLimit()) return;
+
+            if (!confirm('Are you sure you want to decline this friend request?')) return;
+
+            try {
+                if (currentUser.uid.startsWith('demo-user')) {
+                    // Mock decline for demo
+                    const request = pendingRequests.get(userId);
+                    pendingRequests.delete(userId);
+                    showNotification(`Friend request from ${request?.name || 'user'} declined`, 'success');
+                    renderPendingRequests();
+                    return;
+                }
+
+                // Real Firebase operation
+                const batch = db.batch();
+
+                const currentUserFriendRef = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .doc(userId);
+
+                const targetUserFriendRef = db.collection('users')
+                    .doc(userId)
+                    .collection('friends')
+                    .doc(currentUser.uid);
+
+                batch.delete(currentUserFriendRef);
+                batch.delete(targetUserFriendRef);
+
+                await batch.commit();
+
+                const user = pendingRequests.get(userId);
+                showNotification(`Friend request from ${user?.name || 'user'} declined`, 'success');
+
+            } catch (error) {
+                console.error('Error declining friend request:', error);
+                showNotification('Error declining friend request', 'error');
+            }
+        }
+
+        async function handleRemoveFriend(userId) {
+            if (!confirm('Are you sure you want to remove this friend?')) return;
+            if (!checkRateLimit()) return;
+
+            try {
+                if (currentUser.uid.startsWith('demo-user')) {
+                    // Mock remove for demo
+                    const friend = friends.get(userId);
+                    friends.delete(userId);
+                    showNotification(`${friend?.name || 'Friend'} removed successfully`, 'success');
+                    renderFriendsList();
+                    return;
+                }
+
+                // Real Firebase operation
+                const batch = db.batch();
+
+                const currentUserFriendRef = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .doc(userId);
+
+                const targetUserFriendRef = db.collection('users')
+                    .doc(userId)
+                    .collection('friends')
+                    .doc(currentUser.uid);
+
+                batch.delete(currentUserFriendRef);
+                batch.delete(targetUserFriendRef);
+
+                await batch.commit();
+
+                const friend = friends.get(userId);
+                showNotification(`${friend?.name || 'Friend'} removed successfully`, 'success');
+
+            } catch (error) {
+                console.error('Error removing friend:', error);
+                showNotification('Error removing friend', 'error');
+            }
+        }
+
+        async function handleCancelRequest(userId) {
+            if (!checkRateLimit()) return;
+
+            const button = document.querySelector(`button[onclick="handleCancelRequest('${userId}')"]`);
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Canceling...';
+            }
+
+            try {
+                if (currentUser.uid.startsWith('demo-user')) {
+                    const request = sentRequests.get(userId);
+                    sentRequests.delete(userId);
+                    showNotification(`Friend request to ${request?.name || 'user'} canceled`, 'success');
+                    renderSentRequests();
+                    if (document.querySelector('#find-friends.active') && searchQuery) {
+                        await performSearch(searchQuery);
+                    }
+                    return;
+                }
+
+                // First, delete from current user's friends collection
+                const batch = db.batch();
+                const currentUserFriendRef = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('friends')
+                    .doc(userId);
+
+                batch.delete(currentUserFriendRef);
+                await batch.commit();
+
+                // Then, send a notification to the target user
+                const notificationsRef = db.collection('notifications');
+                const notificationRef = notificationsRef.doc();
+
+                await notificationRef.set({
+                    userId: userId,
+                    type: 'friend_request_canceled',
+                    fromUserId: currentUser.uid,
+                    fromUserName: currentUser.displayName,
+                    status: 'unread',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                const request = sentRequests.get(userId);
+                showNotification(`Friend request to ${request?.name || 'user'} canceled`, 'success');
+
+                // Update local state
+                sentRequests.delete(userId);
+                renderSentRequests();
+
+            } catch (error) {
+                console.error('Error canceling friend request:', error);
+                showNotification('Error canceling friend request', 'error');
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-times"></i> Cancel Request';
+                }
+            }
+        }
+
+        // Handle sending message
+        async function handleSendMessage(friendId) {
+            try {
+                if (currentUser.uid.startsWith('demo-user')) {
+                    const friend = friends.get(friendId) || allMembers.find(u => u.id === friendId);
+                    showNotification(`Message feature would open chat with ${friend?.name || 'friend'}`, 'info');
+                    return;
+                }
+                
+                // Navigate to messages page with friend ID
+                window.location.href = `messages.html?friendId=${friendId}`;
+                const chatRoomRef = db.collection('chatRooms').doc(chatRoomId);
+
+                await chatRoomRef.set({
+                    participants: [currentUser.uid, friendId],
+                    lastMessage: null,
+                    lastMessageTime: null,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                // Redirect to messages page
+                window.location.href = `messages.html?chat=${chatRoomId}`;
+            } catch (error) {
+                console.error('Error opening chat:', error);
+                showNotification('Error opening chat room', 'error');
+            }
+        }
+
+        // Rate limiting
+        let lastRequestTime = 0;
+        const rateLimitDelay = 1000; // 1 second
+
+        function checkRateLimit() {
+            const now = Date.now();
+            if (now - lastRequestTime < rateLimitDelay) {
+                showNotification('Please wait a moment before making another request', 'warning');
+                return false;
+            }
+            lastRequestTime = now;
+            return true;
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas ${getNotificationIcon(type)}"></i> 
+                ${message}
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    setTimeout(() => notification.remove(), 300);
+                }, 4000);
+            }, 100);
+        }
+
+        function getNotificationIcon(type) {
+            switch (type) {
+                case 'success': return 'fa-check';
+                case 'error': return 'fa-times';
+                case 'warning': return 'fa-exclamation-triangle';
+                default: return 'fa-info';
+            }
+        }
+
+        // Generate avatar placeholder
+        function generateAvatar(name) {
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
+            const color = colors[Math.abs(name.split('').reduce((a, b) => a + b.charCodeAt(0), 0)) % colors.length];
+            const initials = name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 2);
+
+            return `data:image/svg+xml;base64,${btoa(`
+                <svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="60" height="60" fill="${color}" rx="30"/>
+                    <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="24" font-weight="bold" 
+                          text-anchor="middle" dy="0.35em" fill="white">${initials}</text>
+                </svg>
+            `)}`;
+        }
+
+        // Cleanup listeners on page unload
+        function cleanup() {
+            if (friendsListener) friendsListener();
+            if (pendingListener) pendingListener();
+            if (sentListener) sentListener();
+        }
+
+        window.addEventListener('beforeunload', cleanup);
+
+        // Make functions globally available
+        window.handleAddFriend = handleAddFriend;
+        window.handleAcceptRequest = handleAcceptRequest;
+        window.handleDeclineRequest = handleDeclineRequest;
+        window.handleRemoveFriend = handleRemoveFriend;
+        window.handleCancelRequest = handleCancelRequest;
+        window.handleSendMessage = handleSendMessage;
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+
+</html>

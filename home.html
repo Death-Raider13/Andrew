@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Village Square - Andrew Cares Village</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@400;500;700&display=swap"
+            rel="stylesheet">
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+        <style>
+        /* --- Core Styles (Optimized for New Model  ) --- */
+        :root {
+            --background-color: #F4F2ED;
+            --text-primary: #333333;
+            --text-secondary: #555555;
+            --color-primary: #B38B00;
+            --color-secondary: #001F3F;
+            --card-bg: #FFFFFF;
+            --border-color: #EAEAEA;
+            --hover-bg: #F9F9F9;
+            --success-color: #4CAF50;
+            --danger-color: #dc3545;
+            --admin-color: #8e24aa;
+            --instructor-color: #f57c00;
+        }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--background-color); color: var(--text-primary); line-height: 1.6; margin: 0; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- Header & Layout --- */
+        .main-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; border-bottom: 1px solid var(--border-color); background-color: var(--card-bg); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.5rem; color: var(--color-secondary); }
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .user-profile { position: relative; display: flex; align-items: center; gap: 0.7rem; cursor: pointer; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .user-name { font-weight: 500; }
+        .user-role-badge { background: var(--admin-color); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: bold; margin-left: 0.3rem; }
+        .user-role-badge.instructor { background: var(--instructor-color); }
+        .profile-dropdown { display: none; position: absolute; top: 120%; right: 0; background-color: var(--card-bg); border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); width: 220px; z-index: 1001; border: 1px solid var(--border-color); }
+        .user-profile:hover .profile-dropdown { display: block; }
+        .profile-dropdown a, .profile-dropdown button { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.8rem 1.2rem; background: none; border: none; text-align: left; cursor: pointer; color: var(--text-primary); }
+        .profile-dropdown a:hover, .profile-dropdown button:hover { background-color: var(--hover-bg); }
+        .profile-dropdown .logout-button { color: var(--danger-color); }
+        .profile-dropdown i { width: 20px; text-align: center; color: var(--text-secondary); }
+        .home-layout { display: grid; grid-template-columns: 280px 1fr 320px; gap: 2rem; max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .left-sidebar, .right-sidebar { position: sticky; top: 6rem; height: calc(100vh - 8rem); overflow-y: auto; }
+        .main-feed { max-width: 700px; }
+
+        /* --- Widgets & Cards --- */
+        .widget { background-color: var(--card-bg); border-radius: 8px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .widget-title { font-family: 'Cinzel', serif; font-size: 1.2rem; color: var(--color-secondary); margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .nav-menu a { display: flex; align-items: center; padding: 0.8rem; border-radius: 5px; font-weight: 500; margin-bottom: 0.5rem; transition: all 0.3s; }
+        .nav-menu a:hover, .nav-menu a.active { background-color: var(--hover-bg); color: var(--color-primary); }
+        .nav-menu a i { margin-right: 0.8rem; width: 20px; }
+        .nav-menu .instructor-apply-link { background-color: rgba(245, 124, 0, 0.1); border-left: 3px solid var(--instructor-color); margin-top: 1rem; }
+        .donation-widget { text-align: center; }
+        .btn-donate { background: linear-gradient(45deg, var(--success-color), #4caf50); color: white; font-size: 1.1rem; padding: 0.8rem 2rem; border-radius: 50px; }
+        
+        /* --- Post Styles --- */
+        .create-post-widget textarea { width: 100%; border: none; resize: none; font-family: 'Montserrat', sans-serif; font-size: 1rem; min-height: 60px; outline: none; }
+        .media-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .preview-item { position: relative; }
+        .preview-image, .preview-video { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+        .remove-btn { position: absolute; top: -5px; right: -5px; background: var(--danger-color); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; }
+        .post-card { background-color: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .post-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; }
+        .post-author-info { display: flex; align-items: center; gap: 1rem; }
+        .post-content { padding: 0 1.5rem 1rem 1.5rem; white-space: pre-wrap; word-wrap: break-word; }
+        .post-media img, .post-media video { max-width: 100%; border-radius: 8px; margin-top: 1rem; }
+        .post-actions { display: flex; justify-content: space-around; padding: 0.5rem 1.5rem; border-top: 1px solid var(--border-color); }
+        .post-action-btn { background: none; border: none; padding: 0.8rem; cursor: pointer; font-size: 0.9rem; color: #65676b; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+        .post-action-btn.liked { color: #1877f2; }
+        .comments-section { padding: 1rem 1.5rem; display: none; }
+        .comment-input-container { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .comment-input { flex: 1; background: #f0f2f5; border: none; border-radius: 20px; padding: 0.7rem 1rem; }
+        .comment-submit-btn { background: #1877f2; color: white; border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; }
+        .comment-item { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+        .comment-bubble { background: #f0f2f5; border-radius: 16px; padding: 0.7rem 1rem; }
+        .comment-author { font-weight: 600; font-size: 0.8rem; }
+        
+        /* --- Online Members Widget --- */
+        .online-count-badge { background-color: var(--success-color); color: white; font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 12px; }
+        .online-members-container { display: flex; align-items: center; margin-top: 1rem; }
+        .online-avatar-stack { display: flex; }
+        .online-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--card-bg); object-fit: cover; margin-left: -12px; }
+        .online-avatar:first-child { margin-left: 0; }
+        .online-text-more { margin-left: 1rem; font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
+
+        /* --- Question of the Day Widget --- */
+        .qotd-textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem; resize: vertical; min-height: 60px; margin-bottom: 0.75rem; }
+        .qotd-submit-btn { width: 100%; padding: 0.75rem; background-color: var(--color-secondary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .qotd-answers-preview { margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem; }
+        .qotd-answer { background-color: var(--hover-bg); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.85rem; }
+        .qotd-answer strong { color: var(--color-primary); }
+        .mc-option { display: block; width: 100%; padding: 0.8rem; margin-bottom: 0.5rem; border: 1px solid var(--border-color); border-radius: 8px; text-align: left; background-color: transparent; cursor: pointer; }
+        .mc-option:hover { border-color: var(--color-primary); background-color: var(--hover-bg); }
+        .mc-result { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem; margin-bottom: 0.5rem; border-radius: 8px; background-color: var(--hover-bg); }
+        .mc-result .progress-bar { flex-grow: 1; height: 20px; background-color: var(--border-color); border-radius: 10px; margin: 0 1rem; overflow: hidden; }
+        .mc-result .progress { height: 100%; background-color: var(--color-primary); width: 0%; transition: width 0.5s ease; }
+        .mc-result.correct .progress { background-color: var(--success-color); }
+
+        /* --- Responsive & Utility --- */
+        @media (max-width: 1024px) {
+            .home-layout { grid-template-columns: 1fr; }
+            .left-sidebar, .right-sidebar { position: relative; top: auto; height: auto; order: 2; }
+            .main-feed { order: 1; }
+        }
+        .hidden { display: none !important; }
+        .spinner { width: 40px; height: 40px; border: 4px solid var(--border-color); border-top: 4px solid var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 2rem auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+    </head>
+    <body>
+        <div id="loader"
+            style="display:flex; flex-direction:column; justify-content:center; align-items:center; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--background-color); z-index:9999;">
+            <div class="spinner"></div><p>Loading Village...</p>
+        </div>
+
+        <div id="mainContent" class="hidden">
+            <header class="main-header">
+                <div class="logo">Andrew Cares Village</div>
+                <div class="header-actions">
+                    <a href="admin.html" id="adminButton" class="hidden"
+                        style="background: var(--admin-color); color: white; padding: 0.5rem 1rem; border-radius: 20px;"><i
+                            class="fas fa-shield-alt"></i></a>
+                    <a href="instructor.html" id="instructorButton"
+                        class="hidden"
+                        style="background: var(--instructor-color); color: white; padding: 0.5rem 1rem; border-radius: 20px;"><i
+                            class="fas fa-chalkboard-teacher"></i></a>
+                    <div id="userProfile" class="user-profile">
+                        <img id="userAvatar" src alt="User Avatar"
+                            class="user-avatar">
+                        <div>
+                            <span id="userName"
+                                class="user-name">Loading...</span>
+                            <span id="userRoleBadge"
+                                class="user-role-badge hidden"></span>
+                        </div>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <a id="myProfileLink" href="profile.html"><i
+                                    class="fas fa-user"></i> My Profile</a>
+                            <a href="messages.html"><i
+                                    class="fas fa-comments"></i> Messages</a>
+                            <a href="friends.html"><i class="fas fa-users"></i>
+                                Find Friends</a>
+                            <a href="settings.html"><i class="fas fa-cog"></i>
+                                Settings</a>
+                            <button id="logoutButton" class="logout-button"><i
+                                    class="fas fa-sign-out-alt"></i>
+                                Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="home-layout">
+                <aside class="left-sidebar">
+                    <div class="widget nav-menu" id="navigationMenu"></div>
+                </aside>
+
+                <main class="main-feed" id="mainFeed">
+                    <div class="post-feed" id="postFeed"></div>
+                </main>
+
+                <aside class="right-sidebar">
+                    <div class="widget" id="quote-widget-container"></div>
+                    <div class="widget donation-widget">
+                        <h3 class="widget-title">Support the Village</h3>
+                        <p>Our platform is free for everyone. Your generous
+                            donations help us maintain the village.</p>
+                        <a href="https://your-donation-link.com" target="_blank"
+                            rel="noopener" class="btn-donate"><i
+                                class="fas fa-heart"></i> Donate Now</a>
+                    </div>
+                    <div class="widget">
+                        <h3 class="widget-title"><span><i
+                                    class="fas fa-users"></i> Who's
+                                Online</span><span id="online-count-badge"
+                                class="online-count-badge">0</span></h3>
+                        <div
+                            id="online-members-container"><p>Loading...</p></div>
+                    </div>
+                    <!-- ======================================== -->
+                    <div class="widget">
+                        <h3 class="widget-title">Question of the Day</h3>
+                        <div id="qotd-container">
+                            <!-- The question and answer form will be loaded here by JavaScript -->
+                            <p>Loading today's question...</p>
+                        </div>
+                        <div id="qotd-answers-preview"
+                            style="margin-top: 1rem; max-height: 200px; overflow-y: auto;">
+                            <!-- Previous answers will be shown here -->
+                        </div>
+                    </div>
+
+                    <div class="widget">
+                        <h3 class="widget-title">Village Announcements</h3>
+                        <div id="announcementsList"></div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <script src="https://widget.cloudinary.com/v2.0/global/all.js"
+            type="text/javascript"></script>
+    <script type="module">
+    // --- Firebase & Cloudinary Imports (Corrected ) ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, updateDoc, arrayUnion, arrayRemove, increment, deleteDoc, limit, where, setDoc } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+    // --- Configs ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+        authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+        projectId: "andrew-cares-village-f4cb6",
+        storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+        messagingSenderId: "255087116955",
+        appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+    };
+    const CLOUDINARY_CONFIG = { cloudName: 'dkd6x857p', uploadPreset: 'Andrew Cares Village Hub' };
+
+    // --- App Initialization ---
+    const app = initializeApp(firebaseConfig );
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // --- Global State ---
+    let currentUser = null;
+    let currentUserData = null;
+    let uploadedFiles = [];
+    let currentQuestionId = null;
+
+    // --- Authentication & Page Bootstrapping ---
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            currentUser = user;
+            const userSnap = await getDoc(doc(db, "users", user.uid));
+            if (userSnap.exists()) {
+                currentUserData = userSnap.data();
+                updateUserActivity();
+                renderPage(currentUserData);
+                loadDynamicContent();
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('mainContent').classList.remove('hidden');
+            } else {
+                window.location.href = 'index.html';
+            }
+        } else {
+            window.location.href = 'index.html';
+        }
+    });
+
+    // --- Core Page Rendering ---
+    function renderPage(userData) {
+        document.getElementById('userName').textContent = userData.name;
+        document.getElementById('userAvatar').src = userData.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name )}`;
+        const userRoleBadge = document.getElementById('userRoleBadge');
+        if (userData.role && userData.role !== 'user') {
+            userRoleBadge.textContent = userData.role.charAt(0).toUpperCase() + userData.role.slice(1);
+            userRoleBadge.className = `user-role-badge ${userData.role}`;
+            userRoleBadge.classList.remove('hidden');
+        }
+        if (userData.role === 'admin') document.getElementById('adminButton').classList.remove('hidden');
+        if (userData.role === 'instructor') document.getElementById('instructorButton').classList.remove('hidden');
+        setupNavigationMenu(userData.role);
+        createPostWidget(userData);
+        setupHeaderEventListeners();
+        setDailyQuote();
+    }
+
+    // --- Event Listeners & UI Setup ---
+    function setupHeaderEventListeners() {
+        const userProfile = document.getElementById('userProfile');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const logoutButton = document.getElementById('logoutButton');
+        const myProfileLink = document.getElementById('myProfileLink');
+
+        userProfile.addEventListener('click', (event) => {
+            event.stopPropagation();
+            profileDropdown.style.display = profileDropdown.style.display === 'block' ? 'none' : 'block';
+        });
+        window.addEventListener('click', () => { profileDropdown.style.display = 'none'; });
+        logoutButton.addEventListener('click', () => {
+            signOut(auth).then(() => { window.location.href = 'index.html'; });
+        });
+        myProfileLink.href = `profile.html?id=${currentUser.uid}`;
+    }
+
+    function setDailyQuote() {
+        const quotes = [
+            { text: "The journey of a thousand miles begins with a single step.", author: "Lao Tzu" },
+            { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+            { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+            { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+            { text: "The secret of getting ahead is getting started.", author: "Mark Twain" }
+        ];
+        const today = new Date().getDate();
+        const todayQuote = quotes[today % quotes.length];
+        const quoteWidgetContainer = document.getElementById('quote-widget-container');
+        if (quoteWidgetContainer) {
+            quoteWidgetContainer.className = 'widget';
+            quoteWidgetContainer.innerHTML = `
+                <h3 class="widget-title">Quote of the Day</h3>
+                <p style="font-family: 'Cinzel', serif; font-style: italic; font-size: 1.1rem; margin-bottom: 1rem; text-align: center;">"${todayQuote.text}"</p>
+                <span style="display: block; font-weight: 700; color: var(--color-primary); text-align: center;">- ${todayQuote.author}</span>`;
+        }
+    }
+
+    function setupNavigationMenu(userRole) {
+        const menu = document.getElementById('navigationMenu');
+        const navItems = [
+            { href: 'home.html', icon: 'fa-home', text: 'Village Square', active: true },
+            { href: 'mentorship.html', icon: 'fa-user-graduate', text: 'Find a Mentor' },
+            { href: 'library.html', icon: 'fa-book-open', text: 'Public Library' },
+            { href: 'messages.html', icon: 'fa-comments', text: 'Messages' },
+            { href: 'friends.html', icon: 'fa-users', text: 'Find Friends' },
+            { href: 'settings.html', icon: 'fa-cog', text: 'Settings' }
+        ];
+        if (userRole !== 'instructor' && userRole !== 'admin') {
+            navItems.push({ href: 'apply.html', icon: 'fa-chalkboard-teacher', text: 'Become an Instructor', specialClass: 'instructor-apply-link' });
+        }
+        menu.innerHTML = navItems.map(item => `<a href="${item.href}" class="${item.active ? 'active' : ''} ${item.specialClass || ''}"><i class="fas ${item.icon}"></i><span>${item.text}</span></a>`).join('');
+    }
+
+    function createPostWidget(userData) {
+        const mainFeed = document.getElementById('mainFeed');
+        const widget = document.createElement('div');
+        widget.className = 'widget create-post-widget';
+        widget.innerHTML = `
+            <div class="post-header">
+                <img src="${userData.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name )}`}" alt="Your Avatar" class="user-avatar">
+                <textarea id="postContent" placeholder="What's on your mind, ${userData.name}?"></textarea>
+            </div>
+            <div class="media-preview" id="mediaPreview"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+                <button id="cloudinaryUploadBtn" class="post-action-btn"><i class="fas fa-paperclip"></i> Attach Media</button>
+                <button id="postButton" class="btn-primary" style="border-radius:20px;" disabled>Post</button>
+            </div>`;
+        mainFeed.insertBefore(widget, mainFeed.firstChild);
+        setupPostCreation();
+    }
+
+    function setupPostCreation() {
+        const postContent = document.getElementById('postContent');
+        const postButton = document.getElementById('postButton');
+        const cloudinaryUploadBtn = document.getElementById('cloudinaryUploadBtn');
+        const uploadWidget = initializeCloudinaryWidget();
+        cloudinaryUploadBtn.addEventListener('click', () => uploadWidget.open());
+        postContent.addEventListener('input', () => {
+            postButton.disabled = !postContent.value.trim() && uploadedFiles.length === 0;
+        });
+        postButton.addEventListener('click', handlePostSubmission);
+    }
+
+    // --- Data Handling & Firestore ---
+    async function handlePostSubmission() {
+        const postButton = document.getElementById('postButton');
+        postButton.disabled = true;
+        const content = document.getElementById('postContent').value.trim();
+        if (!content && uploadedFiles.length === 0) return;
+        try {
+            await addDoc(collection(db, "posts"), {
+                content, authorId: currentUser.uid, authorName: currentUserData.name,
+                authorAvatar: currentUserData.avatarUrl, timestamp: serverTimestamp(),
+                likes: [], likeCount: 0, commentCount: 0, media: uploadedFiles
+            });
+            document.getElementById('postContent').value = '';
+            document.getElementById('mediaPreview').innerHTML = '';
+            uploadedFiles = [];
+        } catch (error) { console.error("Error creating post:", error); }
+        finally { postButton.disabled = false; }
+    }
+
+    function loadDynamicContent() {
+        loadPosts();
+        loadAnnouncements();
+        loadOnlineMembers();
+        loadQuestionOfTheDay();
+    }
+
+    function loadPosts() {
+        const postFeed = document.getElementById('postFeed');
+        const q = query(collection(db, "posts"), orderBy("timestamp", "desc"), limit(20));
+        onSnapshot(q, (snapshot) => {
+            const existingPosts = postFeed.querySelectorAll('.post-card');
+            existingPosts.forEach(p => p.remove());
+            snapshot.forEach(doc => {
+                postFeed.appendChild(createPostCard({ id: doc.id, ...doc.data() }));
+            });
+        });
+    }
+
+    // In home.html, add this to listen for active questions
+const activeQuestionRef = doc(db, "active_question", "current");
+onSnapshot(activeQuestionRef, (doc) => {
+    if (doc.exists()) {
+        displayQuestionOfTheDay(doc.data());
+    }
+});
+    function createPostCard(post) {
+        const postCard = document.createElement('div');
+        postCard.className = 'post-card';
+        postCard.id = `post-${post.id}`;
+        const isLiked = post.likes?.includes(currentUser.uid);
+        let mediaHtml = post.media?.map(media => media.type === 'image' ? `<img src="${media.url}" alt="Post media">` : `<video src="${media.url}" controls></video>`).join('') || '';
+        postCard.innerHTML = `
+            <div class="post-header">
+                <div class="post-author-info">
+                    <img src="${post.authorAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName )}`}" alt="${post.authorName}" class="user-avatar">
+                    <div><strong>${post.authorName}</strong><p style="font-size:0.8rem;color:var(--text-secondary);">${post.timestamp ? post.timestamp.toDate().toLocaleString() : 'Just now'}</p></div>
+                </div>
+                ${post.authorId === currentUser.uid ? `<button onclick="window.deletePost('${post.id}')" style="background:none;border:none;cursor:pointer;color:var(--danger-color);"><i class="fas fa-trash"></i></button>` : ''}
+            </div>
+            <div class="post-content"><p>${post.content}</p>${mediaHtml ? `<div class="post-media">${mediaHtml}</div>` : ''}</div>
+            <div class="post-actions">
+                <button class="post-action-btn ${isLiked ? 'liked' : ''}" onclick="window.toggleLike('${post.id}')"><i class="fas fa-heart"></i> <span class="like-count">${post.likeCount || 0}</span></button>
+                <button class="post-action-btn" onclick="window.toggleComments('${post.id}')"><i class="far fa-comment"></i> ${post.commentCount || 0}</button>
+                <button class="post-action-btn"><i class="fas fa-share"></i> Share</button>
+            </div>
+            <div class="comments-section" id="comments-${post.id}"></div>`;
+        return postCard;
+    }
+
+    function loadAnnouncements() {
+        const announcementsList = document.getElementById('announcementsList');
+        const q = query(collection(db, "announcements"), orderBy("timestamp", "desc"), limit(5));
+        onSnapshot(q, (snapshot) => {
+            announcementsList.innerHTML = snapshot.empty ? '<p>No announcements right now.</p>' : '';
+            snapshot.forEach(doc => {
+                const announcement = doc.data();
+                const item = document.createElement('div');
+                item.innerHTML = `<p><strong>${announcement.title}</strong>  
+${announcement.content}</p>`;
+                announcementsList.appendChild(item);
+            });
+        });
+    }
+
+    function loadOnlineMembers() {
+        const onlineQuery = query(collection(db, "users"), where("lastActive", ">=", new Date(Date.now() - 10 * 60 * 1000)), orderBy("lastActive", "desc"));
+        onSnapshot(onlineQuery, (snapshot) => {
+            const onlineCountBadge = document.getElementById('online-count-badge');
+            const container = document.getElementById('online-members-container');
+            const totalOnline = snapshot.size;
+            if (onlineCountBadge) onlineCountBadge.textContent = totalOnline;
+            if (!container) return;
+            if (totalOnline === 0) { container.innerHTML = `<p>No one is currently online.</p>`; return; }
+            const maxAvatarsToShow = 7;
+            const membersToShow = snapshot.docs.slice(0, maxAvatarsToShow);
+            let avatarHtml = '<div class="online-avatar-stack">';
+            membersToShow.forEach(doc => {
+                const member = doc.data();
+                avatarHtml += `<img src="${member.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name )}`}" alt="${member.name}" title="${member.name}" class="online-avatar">`;
+            });
+            avatarHtml += '</div>';
+            let textHtml = totalOnline > maxAvatarsToShow ? `<span class="online-text-more">+${totalOnline - maxAvatarsToShow} more</span>` : '';
+            container.innerHTML = avatarHtml + textHtml;
+        });
+    }
+
+    async function updateUserActivity() {
+        if (!currentUser) return;
+        await updateDoc(doc(db, "users", currentUser.uid), { lastActive: serverTimestamp() });
+    }
+
+    function loadQuestionOfTheDay() {
+        const qotdRef = doc(db, "site_config", "daily_question");
+        onSnapshot(qotdRef, (docSnap) => {
+            const container = document.getElementById('qotd-container');
+            if (!docSnap.exists()) {
+                container.innerHTML = "<p>No question set for today. Check back later!</p>";
+                return;
+            }
+            const qotd = docSnap.data();
+            currentQuestionId = qotd.historyId;
+            renderQotd(qotd);
+            listenForAnswers(currentQuestionId);
+        });
+    }
+
+    async function renderQotd(qotd) {
+        const container = document.getElementById('qotd-container');
+        const answerRef = doc(db, `qotd_history/${qotd.historyId}/answers`, currentUser.uid);
+        const answerSnap = await getDoc(answerRef);
+
+        let formHtml = '';
+        if (answerSnap.exists()) {
+            formHtml = `<p style="color: var(--success-color); font-weight: 600;">Thanks for your answer!</p>`;
+        } else {
+            if (qotd.type === 'text') {
+                formHtml = `
+                    <form id="qotdAnswerForm">
+                        <input type="text" id="qotdAnswerInput" placeholder="Your answer..." required style="width:100%; padding:0.5rem; border-radius:5px; border:1px solid var(--border-color);">
+                        <button type="submit" class="btn-primary" style="width:100%; margin-top:0.5rem; border-radius: 5px;">Submit</button>
+                    </form>`;
+            } else if (qotd.type === 'mc') {
+                formHtml = `<form id="qotdAnswerForm">
+                    ${qotd.options.map((opt, index) => `
+                        <div style="margin-bottom:0.5rem;">
+                            <input type="radio" name="mcAnswer" value="${index}" id="mc-opt-${index}" required>
+                            <label for="mc-opt-${index}">${opt.text}</label>
+                        </div>`).join('')}
+                    <button type="submit" class="btn-primary" style="width:100%; margin-top:0.5rem; border-radius: 5px;">Vote</button>
+                </form>`;
+            }
+        }
+        container.innerHTML = `<p style="font-weight: 600; margin-bottom: 1rem;">${qotd.question}</p>${formHtml}`;
+        
+        if (!answerSnap.exists()) {
+            const answerForm = document.getElementById('qotdAnswerForm');
+            if (answerForm) {
+                answerForm.addEventListener('submit', handleQotdAnswerSubmit);
+            }
+        }
+    }
+
+    async function handleQotdAnswerSubmit(e) {
+        e.preventDefault();
+        const qotd = (await getDoc(doc(db, "site_config", "daily_question"))).data();
+        let answer;
+        if (qotd.type === 'text') {
+            answer = document.getElementById('qotdAnswerInput').value.trim();
+        } else {
+            const selectedRadio = document.querySelector('input[name="mcAnswer"]:checked');
+            if (selectedRadio) answer = parseInt(selectedRadio.value);
+        }
+        if (answer === undefined || answer === '') return;
+        const answerRef = doc(db, `qotd_history/${currentQuestionId}/answers`, currentUser.uid);
+        await setDoc(answerRef, { answer, authorId: currentUser.uid, authorName: currentUserData.name, createdAt: serverTimestamp() });
+        const historyRef = doc(db, "qotd_history", currentQuestionId);
+        await updateDoc(historyRef, { responseCount: increment(1) });
+        if (qotd.type === 'mc') {
+            const newOptions = [...qotd.options];
+            newOptions[answer].votes = (newOptions[answer].votes || 0) + 1;
+            await updateDoc(historyRef, { options: newOptions });
+        }
+    }
+
+    function listenForAnswers(questionId) {
+        const previewDiv = document.getElementById('qotd-answers-preview');
+        const q = query(collection(db, `qotd_history/${questionId}/answers`), orderBy("createdAt", "desc"), limit(5));
+        onSnapshot(q, (snapshot) => {
+            if (snapshot.empty) {
+                previewDiv.innerHTML = '<p style="font-style:italic; color:var(--text-secondary); font-size:0.9rem;">Be the first to answer!</p>';
+                return;
+            }
+            previewDiv.innerHTML = '<strong>Recent Answers:</strong>';
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                const answerEl = document.createElement('div');
+                answerEl.className = 'qotd-answer';
+                const answerText = typeof data.answer === 'number' ? `Voted for option ${data.answer + 1}` : data.answer;
+                answerEl.innerHTML = `<p style="font-size:0.9rem;"><strong>${data.authorName}:</strong> ${answerText}</p>`;
+                previewDiv.appendChild(answerEl);
+            });
+        });
+    }
+
+    // --- Global Action Functions ---
+    window.toggleLike = async (postId) => {
+        const postRef = doc(db, "posts", postId);
+        const postSnap = await getDoc(postRef);
+        if (!postSnap.exists()) return;
+        const likes = postSnap.data().likes || [];
+        const isLiked = likes.includes(currentUser.uid);
+        await updateDoc(postRef, {
+            likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid),
+            likeCount: increment(isLiked ? -1 : 1)
+        });
+    };
+
+    window.deletePost = async (postId) => {
+        if (confirm("Are you sure you want to delete this post?")) {
+            await deleteDoc(doc(db, "posts", postId));
+        }
+    };
+
+    window.toggleComments = (postId) => {
+        const commentsSection = document.getElementById(`comments-${postId}`);
+        const isVisible = commentsSection.style.display === 'block';
+        commentsSection.style.display = isVisible ? 'none' : 'block';
+        if (!isVisible) loadComments(postId);
+    };
+
+    function loadComments(postId) {
+        const container = document.getElementById(`comments-${postId}`);
+        container.innerHTML = `
+            <div class="comment-input-container">
+                <img src="${currentUserData.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUserData.name )}`}" class="user-avatar" style="width:32px;height:32px;">
+                <input type="text" class="comment-input" id="comment-input-${postId}" placeholder="Write a comment...">
+                <button class="comment-submit-btn" onclick="window.submitComment('${postId}')"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div id="comments-list-${postId}"></div>`;
+        const q = query(collection(db, `posts/${postId}/comments`), orderBy("timestamp", "asc"));
+        onSnapshot(q, (snapshot) => {
+            const listEl = document.getElementById(`comments-list-${postId}`);
+            listEl.innerHTML = '';
+            snapshot.forEach(doc => {
+                const comment = doc.data();
+                const item = document.createElement('div');
+                item.className = 'comment-item';
+                item.innerHTML = `
+                    <img src="${comment.authorAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName )}`}" class="user-avatar" style="width:32px;height:32px;">
+                    <div class="comment-bubble">
+                        <strong>${comment.authorName}</strong>
+                        <p>${comment.content}</p>
+                    </div>`;
+                listEl.appendChild(item);
+            });
+        });
+    }
+
+    window.submitComment = async (postId) => {
+        const input = document.getElementById(`comment-input-${postId}`);
+        const content = input.value.trim();
+        if (!content) return;
+        await addDoc(collection(db, `posts/${postId}/comments`), {
+            content, authorId: currentUser.uid, authorName: currentUserData.name,
+            authorAvatar: currentUserData.avatarUrl, timestamp: serverTimestamp()
+        });
+        await updateDoc(doc(db, "posts", postId), { commentCount: increment(1) });
+        input.value = '';
+    };
+
+    // --- Cloudinary & Utility Functions ---
+    function initializeCloudinaryWidget() {
+        return cloudinary.createUploadWidget(CLOUDINARY_CONFIG, (error, result) => {
+            if (!error && result && result.event === "success") {
+                uploadedFiles.push({ url: result.info.secure_url, type: result.info.resource_type, name: result.info.original_filename });
+                updateMediaPreview();
+                document.getElementById('postButton').disabled = false;
+            }
+        });
+    }
+
+    function updateMediaPreview() {
+        const previewContainer = document.getElementById('mediaPreview');
+        previewContainer.innerHTML = uploadedFiles.map((file, index) => `
+            <div class="preview-item">
+                ${file.type === 'image' ? `<img src="${file.url}" class="preview-image">` : `<video src="${file.url}" class="preview-video"></video>`}
+                <button class="remove-btn" onclick="window.removeMediaFile(${index})">&times;</button>
+            </div>`).join('');
+    }
+
+    window.removeMediaFile = (index) => {
+        uploadedFiles.splice(index, 1);
+        updateMediaPreview();
+    };
+</script>
+    </body>
+</html>

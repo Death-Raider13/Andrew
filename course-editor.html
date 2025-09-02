@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Editor - Andrew Cares Village</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        /* CSS Variables */
+        :root {
+            --background-color: #F4F2ED;
+            --text-primary: #333333;
+            --text-secondary: #555555;
+            --color-primary: #B38B00;
+            --color-secondary: #001F3F;
+            --card-bg: #FFFFFF;
+            --border-color: #EAEAEA;
+            --hover-bg: #F9F9F9;
+            --success-color: #4CAF50;
+            --error-color: #D32F2F;
+            --warning-color: #FF9800;
+            --shadow-light: 0 4px 15px rgba(0, 0, 0, 0.05);
+            --shadow-medium: 0 8px 25px rgba(0, 0, 0, 0.15);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Notification System */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: var(--transition);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.success { background-color: var(--success-color); }
+        .notification.error { background-color: var(--error-color); }
+        .notification.warning { background-color: var(--warning-color); }
+
+        /* Header Styles */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--color-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-profile-nav {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .user-profile-nav:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .user-avatar-nav {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+        }
+
+        .user-name-nav {
+            font-weight: 500;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-medium);
+            width: 200px;
+            overflow: hidden;
+            z-index: 1001;
+        }
+
+        .user-profile-nav:hover .profile-dropdown {
+            display: block;
+        }
+
+        .profile-dropdown a,
+        .profile-dropdown button {
+            display: block;
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .profile-dropdown a:hover,
+        .profile-dropdown button:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .profile-dropdown .logout-button {
+            color: var(--error-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Editor Layout */
+        .editor-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .editor-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .editor-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--color-secondary);
+            margin: 0;
+        }
+
+        .back-link {
+            color: var(--color-primary);
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .back-link:hover {
+            background-color: var(--hover-bg);
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            background-color: var(--color-primary);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background-color: #9c7a00;
+            transform: translateY(-2px);
+        }
+
+        .action-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .action-btn.secondary {
+            background-color: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .action-btn.secondary:hover:not(:disabled) {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        /* Lesson List Widget */
+        .lesson-list-widget {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 2rem;
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .widget-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--color-secondary);
+        }
+
+        .lesson-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Lesson Items */
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            background-color: #fff;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .lesson-item:hover {
+            box-shadow: var(--shadow-light);
+            transform: translateY(-2px);
+        }
+
+        .lesson-item-details {
+            flex-grow: 1;
+        }
+
+        .lesson-item-details h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .lesson-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .lesson-status {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .lesson-status.published {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .lesson-status.draft {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .lesson-item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .lesson-item-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            padding: 0.6rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .lesson-item-actions button:hover {
+            background-color: var(--hover-bg);
+            color: var(--color-primary);
+        }
+
+        .lesson-item-actions .delete-btn:hover {
+            color: var(--error-color);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--color-secondary);
+            font-size: 1.8rem;
+        }
+
+        .close-modal-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .close-modal-btn:hover {
+            background-color: var(--hover-bg);
+            color: var(--error-color);
+        }
+
+        /* Form Styles */
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(179, 139, 0, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Video Upload Section */
+        .video-upload-section {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .video-upload-section.dragover {
+            border-color: var(--color-primary);
+            background-color: rgba(179, 139, 0, 0.05);
+        }
+
+        .upload-options {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .upload-preview {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: var(--hover-bg);
+            border-radius: var(--border-radius);
+            display: none;
+        }
+
+        .upload-progress {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .upload-progress-bar {
+            height: 100%;
+            background-color: var(--color-primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Video Type Tabs */
+        .video-type-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .video-type-tab {
+            padding: 0.8rem 1.2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .video-type-tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .video-input-section {
+            display: none;
+        }
+
+        .video-input-section.active {
+            display: block;
+        }
+
+        /* Recording Controls */
+        .recording-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .record-btn {
+            background-color: var(--error-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .record-btn:hover {
+            background-color: #c62828;
+        }
+
+        .record-btn.recording {
+            animation: pulse 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { background-color: var(--error-color); }
+            to { background-color: #ff5252; }
+        }
+
+        #videoPreview {
+            width: 100%;
+            max-width: 400px;
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+        }
+
+        /* Submit Button */
+        .modal-submit-btn {
+            padding: 1rem 2rem;
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .modal-submit-btn:hover:not(:disabled) {
+            background-color: #9c7a00;
+            transform: translateY(-2px);
+        }
+
+        .modal-submit-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .editor-container {
+                padding: 0 1rem;
+            }
+
+            .editor-header h1 {
+                font-size: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-container {
+                padding: 1.5rem;
+            }
+
+            .lesson-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .lesson-item-actions {
+                align-self: flex-end;
+            }
+
+            .upload-options {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-header {
+                padding: 1rem;
+            }
+
+            .lesson-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .video-type-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <a href="home.html" class="logo">Andrew Cares Village</a>
+        <div class="header-actions">
+            <div id="userProfileNav" class="user-profile-nav">
+                <img id="userAvatarNav" src="" alt="User Avatar" class="user-avatar-nav">
+                <span id="userNameNav" class="user-name-nav">Loading...</span>
+                <div class="profile-dropdown">
+                    <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+                    <button id="logoutButton" class="logout-button"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="editor-container" id="editorContainer">
+        <div class="editor-header">
+            <h1 id="courseTitleHeader">Loading Course...</h1>
+            <a href="instructor.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Dojo
+            </a>
+        </div>
+
+        <div class="lesson-list-widget">
+            <div class="widget-header">
+                <h2 class="widget-title">Course Curriculum</h2>
+                <div class="lesson-actions">
+                    <button class="action-btn" id="addLessonBtn">
+                        <i class="fas fa-plus"></i> Add New Lesson
+                    </button>
+                    <button class="action-btn secondary" id="reorderLessonsBtn">
+                        <i class="fas fa-sort"></i> Reorder Lessons
+                    </button>
+                      <button class="action-btn" id="submitForReviewBtn" style="background-color: var(--success-color);">
+        <i class="fas fa-check-circle"></i> Submit for Review
+    </button>
+                </div>
+            </div>
+            <div class="widget-body" id="lessonList">
+                <div class="empty-state">
+                    <div class="loading-spinner"></div>
+                    <p>Loading lessons...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Lesson Modal -->
+    <div id="lessonModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Lesson</h2>
+                <button id="closeModalBtn" class="close-modal-btn">&times;</button>
+            </div>
+            <form id="lessonForm" class="modal-form">
+                <input type="hidden" id="lessonId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="lessonTitle">Lesson Title *</label>
+                        <input type="text" id="lessonTitle" required placeholder="Enter lesson title">
+                    </div>
+                    <div class="form-group">
+                        <label for="lessonDuration">Duration (minutes)</label>
+                        <input type="number" id="lessonDuration" min="1" placeholder="e.g., 30">
+                    </div>
+                </div>
+
+                <!-- Video Type Selection -->
+                <div class="form-group full-width">
+                    <label>Video Source</label>
+                    <div class="video-type-tabs">
+                        <button type="button" class="video-type-tab active" data-type="upload">
+                            <i class="fas fa-upload"></i> Upload Video
+                        </button>
+                        <button type="button" class="video-type-tab" data-type="youtube">
+                            <i class="fab fa-youtube"></i> YouTube URL
+                        </button>
+                        <button type="button" class="video-type-tab" data-type="record">
+                            <i class="fas fa-video"></i> Record Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Video Section -->
+                <div class="video-input-section active" id="uploadSection">
+                    <div class="video-upload-section" id="videoUploadArea">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 1rem;"></i>
+                        <p>Drag and drop your video file here, or click to select</p>
+                        <div class="upload-options">
+                            <div class="file-input-wrapper">
+                                <input type="file" id="videoFileInput" accept="video/*">
+                                <button type="button" class="action-btn" onclick="document.getElementById('videoFileInput').click()">
+                                    <i class="fas fa-file-video"></i> Choose File
+                                </button>
+                            </div>
+                        </div>
+                        <div class="upload-preview" id="uploadPreview">
+                            <p><strong>Selected:</strong> <span id="fileName"></span></p>
+                            <div class="upload-progress">
+                                <div class="upload-progress-bar" id="uploadProgressBar"></div>
+                            </div>
+                            <p id="uploadStatus">Ready to upload</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- YouTube URL Section -->
+                <div class="video-input-section" id="youtubeSection">
+                    <div class="form-group">
+                        <label for="lessonVideoUrl">YouTube Video URL</label>
+                        <input type="url" id="lessonVideoUrl" placeholder="https://www.youtube.com/watch?v=VIDEO_ID or embed URL">
+                        <small style="color: var(--text-secondary); margin-top: 0.5rem;">
+                            Enter either the watch URL or embed URL. We'll convert it automatically.
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Record Video Section -->
+                <div class="video-input-section" id="recordSection">
+                    <div style="text-align: center;">
+                        <p style="margin-bottom: 1rem;">Record a video lesson directly in your browser</p>
+                        <div class="recording-controls">
+                            <button type="button" class="record-btn" id="startRecordingBtn">
+                                <i class="fas fa-video"></i> Start Recording
+                            </button>
+                            <button type="button" class="action-btn" id="stopRecordingBtn" style="display: none; background-color: var(--error-color);">
+                                <i class="fas fa-stop"></i> Stop Recording
+                            </button>
+                        </div>
+                        <video id="videoPreview" controls style="display: none;"></video>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="lessonDescription">Lesson Description *</label>
+                    <textarea id="lessonDescription" required placeholder="Describe what students will learn in this lesson"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="lessonObjectives">Learning Objectives</label>
+                        <textarea id="lessonObjectives" placeholder="List the key learning objectives (optional)" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="lessonResources">Additional Resources</label>
+                        <textarea id="lessonResources" placeholder="Links to additional materials (optional)" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="modal-submit-btn" id="saveLessonBtn">
+                    <i class="fas fa-save"></i> Save Lesson
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+<script type="module">
+    // --- Firebase SDK Imports ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, query, orderBy, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+    // --- Firebase & Cloudinary Configuration ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+        authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+        projectId: "andrew-cares-village-f4cb6",
+        storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+        messagingSenderId: "255087116955",
+        appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+    };
+    const CLOUDINARY_CONFIG = {
+        cloudName: 'dkd6x857p',
+        uploadPreset: 'Andrew Cares Village Hub'
+    };
+
+    // --- Initialize Firebase ---
+    const app = initializeApp(firebaseConfig );
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // --- Main Application Class ---
+    class CourseEditor {
+        constructor() {
+            this.state = { currentUser: null, courseId: null, courseData: null, lessons: [], recordedBlob: null };
+            this.elements = this.getDOMElements();
+            this.initializeAuth();
+        }
+
+        getDOMElements() {
+            const ids = [
+                'userNameNav', 'userAvatarNav', 'logoutButton', 'courseTitleHeader',
+                'lessonList', 'addLessonBtn', 'submitForReviewBtn', 'lessonModal',
+                'closeModalBtn', 'lessonForm', 'modalTitle', 'lessonId',
+                'lessonTitle', 'lessonDuration', 'lessonVideoUrl', 'lessonDescription',
+                'videoFileInput', 'videoUploadArea', 'uploadPreview', 'fileName',
+                'uploadProgressBar', 'uploadStatus', 'startRecordingBtn', 'stopRecordingBtn', 'videoPreview'
+            ];
+            const elements = {};
+            ids.forEach(id => elements[id] = document.getElementById(id));
+            return elements;
+        }
+
+        initializeAuth() {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    this.state.currentUser = user;
+                    this.state.courseId = new URLSearchParams(window.location.search).get('id');
+                    if (!this.state.courseId) {
+                        alert('No course specified.');
+                        window.location.href = 'instructor.html';
+                        return;
+                    }
+                    await this.loadInitialData();
+                } else {
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        async loadInitialData() {
+            try {
+                const courseRef = doc(db, "courses", this.state.courseId);
+                const courseSnap = await getDoc(courseRef);
+                if (!courseSnap.exists() || courseSnap.data().instructorId !== this.state.currentUser.uid) {
+                    throw new Error("Course not found or you do not have permission to edit it.");
+                }
+                this.state.courseData = courseSnap.data();
+                this.updateHeaderUI();
+                this.initializeEventListeners();
+                await this.loadLessons();
+            } catch (error) {
+                console.error("Initialization Error:", error);
+                alert(error.message);
+                window.location.href = 'instructor.html';
+            }
+        }
+
+        updateHeaderUI() {
+            this.elements.courseTitleHeader.textContent = `Editing: ${this.state.courseData.title}`;
+        }
+
+        initializeEventListeners() {
+            this.elements.addLessonBtn.addEventListener('click', () => this.openModal());
+            this.elements.closeModalBtn.addEventListener('click', () => this.closeModal());
+            this.elements.lessonForm.addEventListener('submit', (e) => this.handleSaveLesson(e));
+            this.elements.submitForReviewBtn.addEventListener('click', () => this.submitForReview());
+            this.elements.videoFileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+            this.elements.startRecordingBtn.addEventListener('click', () => this.startRecording());
+            this.elements.stopRecordingBtn.addEventListener('click', () => this.stopRecording());
+            document.querySelectorAll('.video-type-tab').forEach(tab => {
+                tab.addEventListener('click', () => this.switchVideoType(tab.dataset.type));
+            });
+        }
+
+        async loadLessons() {
+            this.elements.lessonList.innerHTML = `<div class="empty-state"><div class="loading-spinner"></div></div>`;
+            try {
+                const lessonsRef = collection(db, "courses", this.state.courseId, "lessons");
+                const q = query(lessonsRef, orderBy("order", "asc"));
+                const querySnapshot = await getDocs(q);
+                this.state.lessons = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                this.renderLessons();
+            } catch (error) {
+                console.error("Error loading lessons:", error);
+                this.elements.lessonList.innerHTML = `<div class="empty-state"><p>Could not load lessons.</p></div>`;
+            }
+        }
+
+        renderLessons() {
+            if (this.state.lessons.length === 0) {
+                this.elements.lessonList.innerHTML = `<div class="empty-state"><p>No lessons yet. Click 'Add New Lesson' to start.</p></div>`;
+                return;
+            }
+            this.elements.lessonList.innerHTML = '';
+            this.state.lessons.forEach(lesson => {
+                const lessonEl = document.createElement('div');
+                lessonEl.className = 'lesson-item';
+                lessonEl.innerHTML = `
+                    <div class="lesson-item-details"><h3>${this.sanitize(lesson.title)}</h3></div>
+                    <div class="lesson-item-actions">
+                        <button class="edit-btn" title="Edit Lesson"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="delete-btn" title="Delete Lesson"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                `;
+                lessonEl.querySelector('.edit-btn').addEventListener('click', () => this.openModal(lesson));
+                lessonEl.querySelector('.delete-btn').addEventListener('click', () => this.handleDeleteLesson(lesson.id));
+                this.elements.lessonList.appendChild(lessonEl);
+            });
+        }
+
+        openModal(lesson = null) {
+            this.elements.lessonForm.reset();
+            this.resetUploadPreview();
+            this.resetRecording();
+            if (lesson) {
+                this.elements.modalTitle.textContent = 'Edit Lesson';
+                this.elements.lessonId.value = lesson.id;
+                this.elements.lessonTitle.value = lesson.title;
+                this.elements.lessonVideoUrl.value = lesson.videoUrl || '';
+                this.elements.lessonDescription.value = lesson.description || '';
+                this.elements.lessonDuration.value = lesson.duration || '';
+            } else {
+                this.elements.modalTitle.textContent = 'Add New Lesson';
+                this.elements.lessonId.value = '';
+            }
+            this.elements.lessonModal.classList.add('visible');
+        }
+
+        closeModal() {
+            this.elements.lessonModal.classList.remove('visible');
+        }
+
+        switchVideoType(type) {
+            document.querySelectorAll('.video-type-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+            document.querySelectorAll('.video-input-section').forEach(section => section.style.display = 'none');
+            document.getElementById(`${type}Section`).style.display = 'block';
+        }
+
+        handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            this.elements.fileName.textContent = file.name;
+            this.elements.uploadPreview.style.display = 'block';
+            this.elements.uploadProgressBar.style.width = '0%';
+        }
+
+        resetUploadPreview() {
+            this.elements.uploadPreview.style.display = 'none';
+            this.elements.videoFileInput.value = '';
+        }
+
+        async startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                this.elements.videoPreview.srcObject = stream;
+                this.elements.videoPreview.style.display = 'block';
+                this.elements.videoPreview.play();
+                this.mediaRecorder = new MediaRecorder(stream);
+                this.recordedChunks = [];
+                this.mediaRecorder.ondataavailable = e => this.recordedChunks.push(e.data);
+                this.mediaRecorder.start();
+                this.elements.startRecordingBtn.style.display = 'none';
+                this.elements.stopRecordingBtn.style.display = 'block';
+            } catch (err) {
+                alert("Could not access camera/microphone. Please check permissions.");
+            }
+        }
+
+        stopRecording() {
+            this.mediaRecorder.stop();
+            this.elements.startRecordingBtn.style.display = 'block';
+            this.elements.stopRecordingBtn.style.display = 'none';
+            this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            this.mediaRecorder.onstop = () => {
+                this.state.recordedBlob = new Blob(this.recordedChunks, { type: 'video/webm' });
+                this.elements.videoPreview.src = URL.createObjectURL(this.state.recordedBlob);
+            };
+        }
+
+        resetRecording() {
+            this.elements.videoPreview.srcObject = null;
+            this.elements.videoPreview.src = '';
+            this.elements.videoPreview.style.display = 'none';
+            this.state.recordedBlob = null;
+        }
+
+        async handleSaveLesson(e) {
+            e.preventDefault();
+            const lessonId = this.elements.lessonId.value;
+            const title = this.elements.lessonTitle.value.trim();
+            if (!title) { alert("Lesson title is required."); return; }
+
+            const saveBtn = document.getElementById('saveLessonBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<div class="loading-spinner"></div> Saving...';
+
+            try {
+                const lessonData = {
+                    title,
+                    description: this.elements.lessonDescription.value.trim(),
+                    duration: parseInt(this.elements.lessonDuration.value) || null,
+                    order: lessonId ? this.state.lessons.find(l => l.id === lessonId).order : this.state.lessons.length + 1,
+                    updatedAt: serverTimestamp()
+                };
+
+                const activeTab = document.querySelector('.video-type-tab.active').dataset.type;
+                if (activeTab === 'youtube') {
+                    lessonData.videoUrl = this.convertToEmbedUrl(this.elements.lessonVideoUrl.value.trim());
+                } else if (activeTab === 'upload' && this.elements.videoFileInput.files[0]) {
+                    const file = this.elements.videoFileInput.files[0];
+                    const result = await this.uploadToCloudinary(file, 'lesson_videos');
+                    lessonData.videoUrl = result.url;
+                } else if (activeTab === 'record' && this.state.recordedBlob) {
+                    const file = new File([this.state.recordedBlob], `recorded-lesson-${Date.now()}.webm`, { type: 'video/webm' });
+                    const result = await this.uploadToCloudinary(file, 'recorded_lessons');
+                    lessonData.videoUrl = result.url;
+                }
+
+                const lessonsRef = collection(db, "courses", this.state.courseId, "lessons");
+                if (lessonId) {
+                    await updateDoc(doc(lessonsRef, lessonId), lessonData);
+                } else {
+                    lessonData.createdAt = serverTimestamp();
+                    await addDoc(lessonsRef, lessonData);
+                }
+                this.closeModal();
+                await this.loadLessons();
+            } catch (error) {
+                console.error("Error saving lesson:", error);
+                alert("Could not save the lesson.");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Lesson';
+            }
+        }
+
+        async uploadToCloudinary(file, folder) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+            formData.append('folder', folder);
+            const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/video/upload`;
+
+            return new Promise((resolve, reject ) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', url, true);
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable) {
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        this.elements.uploadProgressBar.style.width = `${percentComplete}%`;
+                    }
+                };
+                xhr.onload = () => {
+                    if (xhr.status === 200) {
+                        const res = JSON.parse(xhr.responseText);
+                        resolve({ url: res.secure_url, duration: res.duration });
+                    } else {
+                        reject(new Error('Upload failed'));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('Network error during upload'));
+                xhr.send(formData);
+            });
+        }
+
+        async handleDeleteLesson(lessonId) {
+            if (!confirm("Are you sure you want to delete this lesson?")) return;
+            try {
+                await deleteDoc(doc(db, "courses", this.state.courseId, "lessons", lessonId));
+                await this.loadLessons();
+            } catch (error) {
+                console.error("Error deleting lesson:", error);
+                alert("Could not delete the lesson.");
+            }
+        }
+
+        async submitForReview() {
+            if (!confirm("Are you sure? You won't be able to edit the course while it's pending review.")) return;
+            try {
+                await updateDoc(doc(db, "courses", this.state.courseId), { status: 'pending_approval' });
+                alert("Course submitted for review!");
+                window.location.href = 'instructor.html';
+            } catch (error) {
+                console.error("Error submitting for review:", error);
+                alert("Could not submit for review.");
+            }
+        }
+
+       // In course-details.html, at the bottom of the script,
+// REPLACE the old convertToEmbedUrl function with this one.
+
+convertToEmbedUrl(url) {
+    if (!url || typeof url !== 'string') {
+        return ''; // Return empty string if url is invalid
+    }
+
+    // This pattern is designed to find the 11-character video ID
+    // from all common YouTube URL formats.
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+
+    // If a match is found and it has the 11-character ID, build the embed URL.
+    if (match && match[2].length === 11) {
+        return `https://www.youtube.com/embed/${match[2]}`;
+    }
+
+    // IMPORTANT: If the URL is NOT a YouTube link (e.g., a Cloudinary URL ),
+    // return the original URL so the direct video player can use it.
+    return url;
+}
+
+        sanitize(str ) { return str ? str.replace(/</g, "&lt;").replace(/>/g, "&gt;") : ''; }
+        handleLogout = () => signOut(auth).then(() => window.location.href = 'index.html');
+    }
+
+    new CourseEditor();
+</script>
+</body>
+</html>

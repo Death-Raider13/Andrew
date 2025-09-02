@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1-on-1 Mentorship - Andrew Cares Village</title>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- FullCalendar CSS -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+
+    <style>
+        /* Inheriting your website's design language */
+        :root {
+            --background-color: #F4F2ED;
+            --text-primary: #333333;
+            --text-secondary: #555555;
+            --color-primary: #B38B00; /* Gold */
+            --color-secondary: #001F3F; /* Dark Blue */
+            --card-bg: #FFFFFF;
+            --border-color: #EAEAEA;
+            --hover-bg: #F9F9F9;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --founder-color: linear-gradient(45deg, #FFD700, #B38B00 ); /* Gold gradient for Founders */
+            --elder-color: linear-gradient(45deg, #C0C0C0, #808080); /* Silver gradient for Elders */
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Main Container */
+        .mentorship-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        /* Instructor List Sidebar */
+        .instructor-sidebar {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--color-secondary);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--color-primary);
+            padding-bottom: 0.5rem;
+        }
+
+        .instructor-list .instructor-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .instructor-list .instructor-card:hover {
+            background-color: var(--hover-bg);
+            transform: translateX(5px);
+        }
+
+        .instructor-list .instructor-card.active {
+            background-color: var(--hover-bg);
+            border-color: var(--color-primary);
+            box-shadow: 0 2px 10px rgba(179, 139, 0, 0.2);
+        }
+
+        .instructor-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .instructor-info h4 {
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .instructor-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        /* Calendar Styles */
+        #calendar {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        .fc-button-primary {
+            background-color: var(--color-primary) !important;
+            border-color: var(--color-primary) !important;
+        }
+        .fc-event {
+            cursor: pointer;
+        }
+        .fc-daygrid-day.fc-day-today {
+            background-color: rgba(179, 139, 0, 0.1);
+        }
+
+        /* My Sessions Section */
+        .my-sessions {
+            margin-top: 2rem;
+        }
+
+        .session-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .session-info strong {
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        .session-actions .btn {
+            margin-left: 0.5rem;
+        }
+
+        /* Access Denied Message */
+        .access-denied {
+            text-align: center;
+            padding: 4rem 2rem;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        .access-denied i {
+            font-size: 4rem;
+            color: var(--warning-color);
+            margin-bottom: 1rem;
+        }
+        .access-denied h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--color-secondary);
+        }
+        .access-denied p {
+            color: var(--text-secondary);
+            margin: 1rem 0 2rem 0;
+        }
+
+        /* Utility & Button Styles */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { background-color: #9c7a00; }
+        .btn-secondary { background-color: var(--text-secondary); color: white; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .hidden { display: none !important; }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .mentorship-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header (Assuming you have a shared header component, otherwise paste your header here) -->
+    <header class="main-header">
+        <a href="home.html" style="font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--color-secondary); text-decoration: none;">Andrew Cares Village</a>
+        <!-- Add your full navigation and user profile here -->
+    </header>
+
+    <!-- Main Page Content -->
+    <div id="pageContent">
+        <!-- This container will be shown to eligible members -->
+        <div id="mentorshipView" class="mentorship-container hidden">
+            <aside class="instructor-sidebar">
+                <h2 class="section-title">Our Mentors</h2>
+                <div id="instructorList" class="instructor-list">
+                    <!-- Instructor cards will be populated by JavaScript -->
+                    <p>Loading mentors...</p>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <div id="booking-area">
+                    <h2 class="section-title" id="booking-title">Select a Mentor to Begin</h2>
+                    <div id="calendar"></div>
+                </div>
+                <div id="my-sessions-area" class="my-sessions">
+                    <h2 class="section-title">My Upcoming Sessions</h2>
+                    <div id="mySessionsList">
+                        <p>You have no upcoming sessions.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- This container is shown if the user does not have access -->
+        <div id="accessDeniedView" class="access-denied hidden">
+            <i class="fas fa-lock"></i>
+            <h2>Exclusive Mentorship Program</h2>
+            <p>1-on-1 mentorship is an exclusive benefit for our **Elder** and **Founder** tier members. Upgrade your membership to gain access to personalized guidance from our expert instructors.</p>
+            <a href="charter.html" class="btn btn-primary"><i class="fas fa-arrow-up"></i> Upgrade Membership</a>
+        </div>
+    </div>
+
+    <!-- FullCalendar JS -->
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+
+    <!-- Firebase and Application Logic -->
+<script type="module">
+    // --- Firebase Imports ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, updateDoc, serverTimestamp, onSnapshot, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+    // --- Firebase Initialization ---
+  // --- Firebase Initialization ---
+const firebaseConfig = {
+    apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+    authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+    projectId: "andrew-cares-village-f4cb6",
+    storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+    messagingSenderId: "255087116955",
+    appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+};
+const app = initializeApp(firebaseConfig);
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // --- App State ---
+    let currentUser = null;
+    let currentUserData = null;
+    let calendar = null;
+    let selectedInstructorId = null;
+
+    // --- DOM Elements ---
+    const mentorshipView = document.getElementById('mentorshipView');
+    const accessDeniedView = document.getElementById('accessDeniedView');
+    const instructorList = document.getElementById('instructorList');
+    const bookingTitle = document.getElementById('booking-title');
+    const calendarEl = document.getElementById('calendar');
+    const mySessionsList = document.getElementById('mySessionsList');
+
+    // --- App Initialization ---
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) { window.location.href = 'index.html'; return; }
+        currentUser = user;
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        if (!userSnap.exists()) { window.location.href = 'index.html'; return; }
+        
+        currentUserData = userSnap.data();
+        const userTier = currentUserData.membershipTier;
+
+        if (userTier === 'elder' || userTier === 'founder') {
+            mentorshipView.classList.remove('hidden');
+            initializePage();
+        } else {
+            accessDeniedView.classList.remove('hidden');
+        }
+    });
+
+    function initializePage() {
+        initializeCalendar();
+        loadInstructors();
+        listenForMySessions();
+    }
+
+    // --- Data Loading ---
+    async function loadInstructors() {
+        instructorList.innerHTML = '<p>Loading mentors...</p>';
+        const q = query(collection(db, "users"), where("role", "==", "instructor"));
+        const snapshot = await getDocs(q);
+        instructorList.innerHTML = '';
+        snapshot.forEach((docSnap) => {
+            const instructor = { id: docSnap.id, ...docSnap.data() };
+            const card = document.createElement('div');
+            card.className = 'instructor-card';
+            card.dataset.instructorId = instructor.id;
+            card.innerHTML = `<img src="${instructor.avatarUrl || `https://ui-avatars.com/api/?name=${instructor.name}`}" alt="${instructor.name}" class="instructor-avatar"><div><h4>${instructor.name}</h4><p>${instructor.expertise?.join(', ' ) || 'General Mentorship'}</p></div>`;
+            card.onclick = () => selectInstructor(instructor.id, instructor.name, card);
+            instructorList.appendChild(card);
+        });
+    }
+
+    function listenForMySessions() {
+        const q = query(collection(db, "bookings"), where("studentId", "==", currentUser.uid), orderBy("startTime", "desc"));
+        onSnapshot(q, (snapshot) => {
+            mySessionsList.innerHTML = snapshot.empty ? '<p>You have no upcoming sessions.</p>' : '';
+            snapshot.forEach(docSnap => {
+                const session = { id: docSnap.id, ...docSnap.data() };
+                const sessionEl = document.createElement('div');
+                sessionEl.className = 'session-card';
+                const sessionDate = session.startTime.toDate();
+                sessionEl.innerHTML = `
+                    <div class="session-info">
+                        <strong>${sessionDate.toLocaleString()}</strong>
+                        <span>with ${session.instructorName}</span>
+                    </div>
+                    <div class="session-actions">
+                        <a href="messages.html?chatWith=${session.instructorId}" class="btn btn-secondary"><i class="fas fa-comments"></i> Chat</a>
+                        <button class="btn btn-danger" onclick="window.cancelBooking('${session.id}')"><i class="fas fa-times"></i> Cancel</button>
+                    </div>`;
+                mySessionsList.appendChild(sessionEl);
+            });
+        });
+    }
+
+    // --- Calendar & Booking Logic ---
+    function initializeCalendar() {
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'timeGridWeek',
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' },
+            events: [],
+            eventClick: handleEventClick,
+            allDaySlot: false,
+            slotMinTime: "08:00:00",
+            slotMaxTime: "20:00:00",
+            height: 'auto'
+        });
+        calendar.render();
+    }
+
+    async function selectInstructor(instructorId, instructorName, cardElement) {
+        selectedInstructorId = instructorId;
+        document.querySelectorAll('.instructor-card').forEach(c => c.classList.remove('active'));
+        cardElement.classList.add('active');
+        bookingTitle.textContent = `Booking with ${instructorName}`;
+
+        const q = query(collection(db, "mentorshipSlots"), where("instructorId", "==", instructorId));
+        const snapshot = await getDocs(q);
+        
+        let events = [];
+        snapshot.forEach(docSnap => {
+            const data = docSnap.data();
+            data.timeSlots.forEach(time => {
+                events.push({
+                    id: `${docSnap.id}_${time}`, // Unique ID for each slot
+                    title: 'Available',
+                    start: `${data.date}T${time}`,
+                    end: new Date(new Date(`${data.date}T${time}`).getTime() + 45 * 60000).toISOString(),
+                    extendedProps: { slotDocId: docSnap.id, timeSlot: time, instructorName }
+                });
+            });
+        });
+
+        // Filter out already booked sessions
+        const bookingsQ = query(collection(db, "bookings"), where("instructorId", "==", instructorId));
+        const bookingsSnapshot = await getDocs(bookingsQ);
+        const bookedSlots = new Set(bookingsSnapshot.docs.map(d => `${d.data().slotDocId}_${d.data().timeSlot}`));
+        
+        const availableEvents = events.filter(event => !bookedSlots.has(event.id));
+
+        calendar.removeAllEvents();
+        calendar.addEventSource(availableEvents);
+    }
+
+    async function handleEventClick(info) {
+        const { slotDocId, timeSlot, instructorName } = info.event.extendedProps;
+        const startTime = info.event.start;
+
+        // Founder Advantage: Priority booking confirmation
+        const founderAdvantage = currentUserData.membershipTier === 'founder' 
+            ? "\n\nAs a Founder, your booking is prioritized." 
+            : "";
+
+        if (confirm(`Book a session with ${instructorName} at ${startTime.toLocaleString()}?${founderAdvantage}`)) {
+            try {
+                await addDoc(collection(db, "bookings"), {
+                    studentId: currentUser.uid,
+                    studentName: currentUserData.name,
+                    instructorId: selectedInstructorId,
+                    instructorName: instructorName,
+                    slotDocId: slotDocId,
+                    timeSlot: timeSlot,
+                    startTime: startTime,
+                    status: 'confirmed',
+                    createdAt: serverTimestamp()
+                });
+                alert("Session booked successfully!");
+                info.event.remove(); // Visually remove the booked slot
+            } catch (error) {
+                console.error("Booking error:", error);
+                alert("Failed to book session. It may have just been taken.");
+            }
+        }
+    }
+
+    window.cancelBooking = async function(bookingId) {
+        if (confirm("Are you sure you want to cancel this booking?")) {
+            try {
+                await deleteDoc(doc(db, "bookings", bookingId));
+                alert("Booking cancelled.");
+            } catch (error) {
+                console.error("Cancellation error:", error);
+                alert("Failed to cancel booking.");
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

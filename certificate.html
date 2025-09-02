@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate of Completion - Andrew Cares Village</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- ** NEW: Add html2pdf.js library ** -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --background-color: #F4F2ED; --text-primary: #333333; --color-primary: #B38B00;
+            --color-secondary: #001F3F; --card-bg: #FFFFFF; --border-color: #EAEAEA;
+        }
+        body {
+            background-color: var(--background-color ); font-family: 'Montserrat', sans-serif;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 2rem;
+        }
+        .certificate-wrapper {
+            width: 11in; height: 8.5in; padding: 2rem; background-color: var(--card-bg);
+            border: 10px solid var(--color-primary); position: relative;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .certificate-border {
+            position: absolute; top: 1rem; left: 1rem; right: 1rem; bottom: 1rem;
+            border: 2px solid var(--color-secondary);
+        }
+        .certificate-content {
+            position: relative; z-index: 2; text-align: center; color: var(--text-primary);
+            display: flex; flex-direction: column; height: 100%; width: 100%;
+        }
+        h1 { font-family: 'Cinzel', serif; font-size: 3rem; color: var(--color-secondary); margin-bottom: 1rem; }
+        .subtitle { font-size: 1.2rem; margin-bottom: 2rem; }
+        .recipient-name {
+            font-family: 'Pinyon Script', cursive; font-size: 4rem; color: var(--color-primary);
+            margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;
+        }
+        .course-label { font-size: 1rem; margin-bottom: 0.5rem; }
+        .course-title { font-family: 'Cinzel', serif; font-size: 2rem; margin-bottom: 2rem; }
+        .spacer { flex-grow: 1; }
+        .completion-details { width: 100%; padding: 0 2rem; }
+        .completion-details table { width: 100%; border-collapse: collapse; }
+        .completion-details td { width: 50%; text-align: center; padding: 1rem; }
+        .detail-item .value { font-weight: 500; border-top: 1px solid var(--text-primary); padding-top: 0.5rem; }
+        .detail-item .label { font-size: 0.8rem; color: var(--text-secondary); }
+        .logo-footer { margin-top: 2rem; font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.2rem; color: var(--color-secondary); }
+        .action-buttons { display: flex; gap: 1rem; margin-top: 2rem; }
+        .action-button {
+            padding: 0.8rem 2rem; background-color: var(--color-primary);
+            color: white; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .action-button:hover { background-color: #9c7a00; }
+        .skeleton { background-color: #e0e0e0; border-radius: 4px; animation: skeleton-loading 1s linear infinite alternate; }
+        @keyframes skeleton-loading { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+        @media print {
+            body { padding: 0; }
+            .action-buttons { display: none; }
+            .certificate-wrapper { box-shadow: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="certificate-wrapper" class="certificate-wrapper">
+        <div class="certificate-border"></div>
+        <div id="certificate-content" class="certificate-content">
+            <!-- Skeleton Loader -->
+        </div>
+    </div>
+
+    <div id="action-buttons" class="action-buttons" style="display: none;">
+        <button id="print-button" class="action-button">
+            <i class="fas fa-print"></i> Print
+        </button>
+        <button id="download-button" class="action-button">
+            <i class="fas fa-download"></i> Download as PDF
+        </button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+            authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+            projectId: "andrew-cares-village-f4cb6",
+            storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+            messagingSenderId: "255087116955",
+            appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+        };
+
+        const app = initializeApp(firebaseConfig );
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        class CertificatePage {
+            constructor() {
+                this.enrollmentId = new URLSearchParams(window.location.search).get('enrollmentId');
+                this.elements = {
+                    content: document.getElementById('certificate-content'),
+                    actionButtons: document.getElementById('action-buttons'),
+                    printButton: document.getElementById('print-button'),
+                    downloadButton: document.getElementById('download-button'),
+                    wrapper: document.getElementById('certificate-wrapper')
+                };
+                this.start();
+            }
+
+            start() {
+                if (!this.enrollmentId) { this.renderError("No enrollment specified."); return; }
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        try {
+                            await this.loadAndRenderCertificate(user);
+                        } catch (error) {
+                            this.renderError(error.message);
+                        }
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                });
+            }
+
+            async loadAndRenderCertificate(user) {
+                const enrollmentRef = doc(db, "enrollments", this.enrollmentId);
+                const enrollmentSnap = await getDoc(enrollmentRef);
+                if (!enrollmentSnap.exists()) throw new Error("Certificate not found.");
+                const enrollmentData = enrollmentSnap.data();
+                if (enrollmentData.studentId !== user.uid) throw new Error("Access Denied.");
+
+                const courseRef = doc(db, "courses", enrollmentData.courseId);
+                const courseSnap = await getDoc(courseRef);
+                if (!courseSnap.exists()) throw new Error("Course data not found.");
+                const courseData = courseSnap.data();
+
+                this.renderCertificate(enrollmentData, courseData);
+                this.setupActionButtons(enrollmentData, courseData);
+            }
+
+            renderCertificate(enrollment, course) {
+                const completionDate = enrollment.lastActivityAt?.toDate() || new Date();
+                const formattedDate = completionDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                this.elements.content.innerHTML = `
+                    <h1>Certificate of Completion</h1>
+                    <p class="subtitle">This certificate is proudly presented to</p>
+                    <h2 class="recipient-name">${this.sanitize(enrollment.studentName)}</h2>
+                    <p class="course-label">for successfully completing the course</p>
+                    <h3 class="course-title">${this.sanitize(course.title)}</h3>
+                    <div class="spacer"></div>
+                    <div class="completion-details">
+                        <table><tbody><tr>
+                            <td><div class="detail-item"><p class="value">${formattedDate}</p><p class="label">Date of Completion</p></div></td>
+                            <td><div class="detail-item"><p class="value">${this.sanitize(course.instructorName)}</p><p class="label">Instructor</p></div></td>
+                        </tr></tbody></table>
+                    </div>
+                    <p class="logo-footer">Andrew Cares Village</p>
+                `;
+            }
+
+            setupActionButtons(enrollment, course) {
+                this.elements.actionButtons.style.display = 'flex';
+                this.elements.printButton.addEventListener('click', () => window.print());
+                this.elements.downloadButton.addEventListener('click', () => {
+                    const element = this.elements.wrapper;
+                    const filename = `Certificate - ${course.title} - ${enrollment.studentName}.pdf`;
+                    const opt = { margin: 0, filename: filename, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' } };
+                    html2pdf().set(opt).from(element).save();
+                });
+            }
+
+            renderError(message) {
+                this.elements.content.innerHTML = `<i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #D32F2F; margin-bottom: 1rem;"></i><h2>Error</h2><p>${this.sanitize(message)}</p>`;
+                this.elements.actionButtons.style.display = 'none';
+            }
+
+            sanitize(str) {
+                const temp = document.createElement('div');
+                temp.textContent = str || '';
+                return temp.innerHTML;
+            }
+        }
+        new CertificatePage();
+    </script>
+
+</body>
+</html>
+

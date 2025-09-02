@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management - Andrew Cares Village</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --background-color: #F4F2ED; --text-primary: #333333; --text-secondary: #555555;
+            --color-primary: #B38B00; --color-secondary: #001F3F; --card-bg: #FFFFFF;
+            --border-color: #EAEAEA; --hover-bg: #F9F9F9; --success-color: #4CAF50;
+            --error-color: #D32F2F; --warning-color: #FF9800; --shadow-light: 0 4px 15px rgba(0, 0, 0, 0.05 );
+            --shadow-medium: 0 8px 25px rgba(0, 0, 0, 0.15); --border-radius: 8px; --transition: all 0.3s ease;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--background-color); color: var(--text-primary); line-height: 1.6; }
+        .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #f3f3f3; border-top: 2px solid var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 999; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .main-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; border-bottom: 1px solid var(--border-color); background-color: var(--card-bg); box-shadow: var(--shadow-light); position: sticky; top: 0; z-index: 100; }
+        .logo { font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.5rem; color: var(--color-secondary); text-decoration: none; }
+        .user-profile-nav { position: relative; display: flex; align-items: center; gap: 0.7rem; cursor: pointer; }
+        .user-avatar-nav { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); }
+        .page-container { max-width: 1400px; margin: 2rem auto; padding: 0 1rem; }
+        .course-overview { background: var(--card-bg); border-radius: var(--border-radius); padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-light); }
+        .course-header { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: start; margin-bottom: 1rem; }
+        .course-info h2 { font-family: 'Cinzel', serif; color: var(--color-secondary); font-size: 2rem; margin-bottom: 1rem; }
+        .course-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+        .meta-item { display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); }
+        .course-status { display: inline-block; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; text-transform: uppercase; font-size: 0.9rem; }
+        .status-draft { background-color: #fff3cd; color: #856404; } .status-pending_approval { background-color: #cce5ff; color: #004085; }
+        .status-published { background-color: #d4edda; color: #155724; } .status-needs_revision { background-color: #f8d7da; color: #721c24; }
+        .course-actions { display: flex; flex-direction: column; gap: 1rem; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: var(--border-radius); cursor: pointer; font-weight: 600; transition: var(--transition); display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .btn-primary { background-color: var(--color-primary); color: white; } .btn-primary:hover { background-color: #9c7a00; }
+        .btn-secondary { background-color: transparent; color: var(--color-primary); border: 2px solid var(--color-primary); } .btn-secondary:hover { background-color: var(--color-primary); color: white; }
+        .btn-success { background-color: var(--success-color); color: white; } .btn-warning { background-color: var(--warning-color); color: white; }
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .analytics-card { background: var(--card-bg); border-radius: var(--border-radius); padding: 1.5rem; box-shadow: var(--shadow-light); text-align: center; }
+        .analytics-card h3 { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase; }
+        .analytics-card .value { font-size: 2.5rem; font-weight: 700; color: var(--color-primary); }
+        .tabs-container { background: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow-light); margin-bottom: 2rem; }
+        .tabs { display: flex; background: var(--hover-bg); border-radius: var(--border-radius) var(--border-radius) 0 0; overflow-x: auto; }
+        .tab-btn { padding: 1rem 2rem; background: none; border: none; cursor: pointer; font-weight: 500; color: var(--text-secondary); transition: var(--transition); white-space: nowrap; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--color-primary); border-bottom-color: var(--color-primary); background-color: var(--card-bg); }
+        .tab-content { display: none; padding: 2rem; } .tab-content.active { display: block; }
+        .empty-state { text-align: center; padding: 3rem 2rem; color: var(--text-secondary); } .empty-state i { font-size: 3rem; color: var(--border-color); margin-bottom: 1rem; }
+        .lesson-list { list-style: none; padding: 0; }
+        .lesson-item { display: flex; align-items: center; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--border-radius); margin-bottom: 1rem; cursor: pointer; transition: var(--transition); }
+        .lesson-item:hover { background-color: var(--hover-bg); border-color: var(--color-primary); }
+        .lesson-item.active { background-color: #fff8e1; border-color: var(--color-primary); }
+        .lesson-item-icon { font-size: 1.5rem; color: var(--color-primary); margin-right: 1rem; }
+        .lesson-item-details { flex-grow: 1; } .lesson-item-details h4 { margin-bottom: 0.25rem; }
+        .video-player { width: 100%; max-width: 800px; margin: 0 auto 2rem; border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow-medium); background-color: #000; }
+        .video-player iframe, .video-player video { width: 100%; height: 450px; border: none; display: block; }
+        .student-feedback { background: var(--card-bg); border-radius: var(--border-radius); padding: 2rem; box-shadow: var(--shadow-light); }
+        .rating-overview { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .rating-score { font-size: 3rem; font-weight: 700; color: var(--color-primary); }
+        .star-rating { display: flex; gap: 0.25rem; } .star { color: #ffd700; } .star.empty { color: var(--border-color); }
+        .feedback-list { max-height: 400px; overflow-y: auto; }
+        .feedback-item { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; gap: 1rem; }
+        .feedback-item:last-child { border-bottom: none; }
+        .feedback-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    </style>
+    </head>
+    <body>
+        <header class="main-header">
+            <a href="home.html" class="logo">Andrew Cares Village</a>
+            <div class="user-profile-nav">
+                <img id="userAvatarNav" src alt="User Avatar" class="user-avatar-nav">
+                <span id="userNameNav">Loading...</span>
+            </div>
+        </header>
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;"><div class="loading-spinner"></div></div>
+        <main class="page-container">
+            <div id="courseOverview" class="course-overview" style="display: none;">
+                <div class="course-header">
+                    <div class="course-info">
+                        <h2 id="courseTitle">Loading...</h2>
+                        <div class="course-meta">
+                            <div class="meta-item"><i class="fas fa-tag"></i><span id="courseDiscipline">-</span></div>
+                            <div class="meta-item"><i class="fas fa-signal"></i><span id="courseLevel">-</span></div>
+                            <div class="meta-item"><i class="fas fa-calendar"></i><span id="courseCreated">-</span></div>
+                            <div class="meta-item"><span id="courseStatus" class="course-status">-</span></div>
+                        </div>
+                        <p id="courseDescription">Loading...</p>
+                    </div>
+                    <div class="course-actions"></div>
+                </div>
+            </div>
+            <div id="analyticsSection" style="display: none;">
+                <div class="analytics-grid">
+                    <div class="analytics-card"><h3>Total Students</h3><div class="value" id="totalStudents">0</div></div>
+                    <div class="analytics-card"><h3>Completion Rate</h3><div class="value" id="completionRate">0%</div></div>
+                    <div class="analytics-card"><h3>Average Rating</h3><div class="value" id="averageRating">0.0</div></div>
+                </div>
+            </div>
+            <div id="tabsContainer" class="tabs-container" style="display: none;">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="lessons"><i class="fas fa-list-ul"></i> Lessons</button>
+                    <button class="tab-btn" data-tab="feedback"><i class="fas fa-comments"></i> Feedback</button>
+                    <button class="tab-btn" data-tab="progress"><i class="fas fa-chart-bar"></i> Student Progress</button>
+                </div>
+                <div id="lessonsTab" class="tab-content active">
+                    <div id="lessonPreviewContainer" style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+                        <div id="lessonListContainer">
+                            <h3>Course Lessons</h3>
+                            <ul id="lessonList" class="lesson-list"></ul>
+                        </div>
+                        <div id="lessonDetailContainer">
+                            <div id="videoPlayerContainer" class="video-player">
+                                <div class="empty-state"><i class="fas fa-play-circle"></i><p>Select a lesson to preview</p></div>
+                            </div>
+                            <div id="lessonInfoContainer" style="padding: 1rem;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="feedbackTab" class="tab-content">
+                    <div class="student-feedback">
+                        <div class="rating-overview">
+                            <div class="rating-score" id="overallRating">0.0</div>
+                            <div>
+                                <div class="star-rating" id="overallStars"></div>
+                                <p><span id="totalReviews">0</span> reviews</p>
+                            </div>
+                        </div>
+                        <div class="feedback-list" id="feedbackList"></div>
+                    </div>
+                </div>
+                <div id="progressTab" class="tab-content">
+                    <h3>Individual Student Progress</h3>
+                    <div id="studentProgressList"></div>
+                </div>
+            </div>
+        </main>
+<!-- In course-management.html, replace the entire script block with this one -->
+<script type="module">
+    // --- Firebase v9 SDK Imports ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc, serverTimestamp, collection, query, where, orderBy, onSnapshot,getDocs} from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+    // --- Firebase Configuration ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyAM8S_LtlBaqfp7WoU6xLdaEMIyW_cZHRc",
+        authDomain: "andrew-cares-village-f4cb6.firebaseapp.com",
+        projectId: "andrew-cares-village-f4cb6",
+        storageBucket: "andrew-cares-village-f4cb6.firebasestorage.app",
+        messagingSenderId: "255087116955",
+        appId: "1:255087116955:web:84360ee1f13888f9b83c3e"
+    };
+
+    // --- Initialize Firebase ---
+    const app = initializeApp(firebaseConfig );
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // --- Main Application Class ---
+    class CourseManagementApp {
+        constructor() {
+            this.state = {
+                currentUser: null, userData: null, courseId: null, courseData: null,
+                lessons: [], students: [], feedback: [], viewMode: 'instructor',
+                unsubscribers: [] // To hold our real-time listeners
+            };
+            this.elements = this.getDOMElements();
+            this.startAuthentication();
+        }
+
+        getDOMElements() {
+            const ids = [
+                'loadingOverlay', 'userNameNav', 'userAvatarNav', 'courseOverview', 'analyticsSection',
+                'tabsContainer', 'courseTitle', 'courseDiscipline', 'courseLevel', 'courseCreated',
+                'courseStatus', 'courseDescription', 'totalStudents', 'completionRate', 'averageRating',
+                'lessonList', 'videoPlayerContainer', 'lessonInfoContainer', 'overallRating', 'overallStars',
+                'totalReviews', 'feedbackList', 'studentProgressList'
+            ];
+            const elements = {};
+            ids.forEach(id => elements[id] = document.getElementById(id));
+            elements.courseActions = document.querySelector('.course-actions');
+            elements.tabs = document.querySelector('.tabs');
+            return elements;
+        }
+
+        startAuthentication() {
+            this.showLoading(true);
+            onAuthStateChanged(auth, async (user) => {
+                if (!user) { window.location.href = 'index.html'; return; }
+                this.state.currentUser = user;
+                try {
+                    const userDocRef = doc(db, "users", user.uid);
+                    const userDocSnap = await getDoc(userDocRef);
+                    if (!userDocSnap.exists()) throw new Error("User profile not found.");
+                    this.state.userData = { uid: user.uid, ...userDocSnap.data() };
+                    
+                    this.updateHeaderUI();
+                    this.initializeEventListeners();
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    this.state.courseId = urlParams.get('id');
+                    this.state.viewMode = window.location.href.includes('view=admin') ? 'admin' : 'instructor';
+                    if (!this.state.courseId) throw new Error("No course ID provided.");
+
+                    this.checkPagePermissions();
+                    await this.loadInitialData();
+                    this.setupRealtimeListeners(); // **NEW: Set up listeners after initial load**
+
+                } catch (error) {
+                    console.error("Initialization Error:", error);
+                    alert(`Error: ${error.message}`);
+                    this.redirectToAppropriateDashboard();
+                } finally {
+                    this.showLoading(false);
+                }
+            });
+        }
+
+        async loadInitialData() {
+            const courseDocRef = doc(db, "courses", this.state.courseId);
+            const courseDocSnap = await getDoc(courseDocRef);
+            if (!courseDocSnap.exists()) throw new Error("Course not found.");
+            this.state.courseData = { id: courseDocSnap.id, ...courseDocSnap.data() };
+            
+            this.checkCourseOwnership();
+            this.updateCourseUI();
+            this.setupPageForRole();
+            this.showMainContent();
+
+            const lessonsQuery = query(collection(db, "courses", this.state.courseId, "lessons"), orderBy("order", "asc"));
+            const lessonsSnap = await getDocs(lessonsQuery);
+            this.state.lessons = lessonsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            this.renderLessonList();
+        }
+
+        setupRealtimeListeners() {
+            // Clean up old listeners before creating new ones
+            this.state.unsubscribers.forEach(unsub => unsub());
+            this.state.unsubscribers = [];
+
+            // Only listen for analytics if the course is published
+            if (this.state.courseData.status === 'published') {
+                // Real-time listener for enrollments (student progress)
+                const enrollmentsQuery = query(collection(db, "enrollments"), where("courseId", "==", this.state.courseId));
+                const unsubEnrollments = onSnapshot(enrollmentsQuery, (snapshot) => {
+                    this.state.students = snapshot.docs.map(doc => doc.data());
+                    this.updateAnalyticsUI();
+                    this.renderStudentProgressList();
+                }, (error) => console.error("Enrollment listener error:", error));
+                this.state.unsubscribers.push(unsubEnrollments);
+
+                // Real-time listener for reviews (feedback)
+                const feedbackQuery = query(collection(db, "courseReviews"), where("courseId", "==", this.state.courseId), orderBy("createdAt", "desc"));
+                const unsubFeedback = onSnapshot(feedbackQuery, (snapshot) => {
+                    this.state.feedback = snapshot.docs.map(doc => doc.data());
+                    this.updateAnalyticsUI();
+                    this.renderFeedbackList();
+                }, (error) => console.error("Feedback listener error:", error));
+                this.state.unsubscribers.push(unsubFeedback);
+            }
+        }
+
+        initializeEventListeners() {
+            const logoutButton = document.getElementById('logoutButton');
+            if (logoutButton) logoutButton.addEventListener('click', this.handleLogout);
+            if (this.elements.tabs) {
+                this.elements.tabs.addEventListener('click', (e) => {
+                    if (e.target.matches('.tab-btn')) this.switchTab(e.target.dataset.tab);
+                });
+            }
+            // Add a listener to clean up when the user leaves the page
+            window.addEventListener('beforeunload', () => {
+                this.state.unsubscribers.forEach(unsub => unsub());
+            });
+        }
+
+        updateHeaderUI() {
+            const { name, avatarUrl } = this.state.userData;
+            if (this.elements.userNameNav) this.elements.userNameNav.textContent = name || 'User';
+            if (this.elements.userAvatarNav) this.elements.userAvatarNav.src = avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'U'  )}`;
+        }
+
+        checkPagePermissions() {
+            const { role } = this.state.userData;
+            if (role !== 'instructor' && role !== 'admin') throw new Error("Access Denied.");
+            if (role === 'instructor' && this.state.viewMode === 'admin') throw new Error("Access Denied.");
+        }
+        
+        checkCourseOwnership() {
+            const { role } = this.state.userData;
+            if (role === 'instructor' && this.state.courseData.instructorId !== this.state.currentUser.uid) throw new Error("Access Denied.");
+        }
+
+        updateCourseUI() {
+            const { title, description, status, discipline, level, createdAt } = this.state.courseData;
+            if (this.elements.courseTitle) this.elements.courseTitle.textContent = title;
+            if (this.elements.courseDescription) this.elements.courseDescription.textContent = description || 'No description provided.';
+            if (this.elements.courseStatus) {
+                this.elements.courseStatus.textContent = (status || 'draft').replace('_', ' ');
+                this.elements.courseStatus.className = `course-status status-${status || 'draft'}`;
+            }
+            if (this.elements.courseDiscipline) this.elements.courseDiscipline.textContent = discipline || '-';
+            if (this.elements.courseLevel) this.elements.courseLevel.textContent = level || '-';
+            if (this.elements.courseCreated) this.elements.courseCreated.textContent = createdAt ? new Date(createdAt.seconds * 1000).toLocaleDateString() : '-';
+        }
+
+        setupPageForRole() {
+            const { role } = this.state.userData;
+            const { courseActions, analyticsSection, tabsContainer } = this.elements;
+            if (role === 'admin' && this.state.viewMode === 'admin') {
+                if(analyticsSection) analyticsSection.style.display = 'none';
+                if(tabsContainer) tabsContainer.style.display = 'block';
+                if(courseActions) {
+                    courseActions.innerHTML = `
+                        <button id="approveBtn" class="btn btn-success"><i class="fas fa-check"></i> Approve</button>
+                        <button id="reviseBtn" class="btn btn-warning"><i class="fas fa-edit"></i> Request Revision</button>`;
+                    document.getElementById('approveBtn').addEventListener('click', () => this.handleCourseApproval('published'));
+                    document.getElementById('reviseBtn').addEventListener('click', () => this.handleCourseApproval('needs_revision'));
+                }
+            } else {
+                if(courseActions) courseActions.innerHTML = `<a href="course-editor.html?id=${this.state.courseId}" class="btn btn-primary"><i class="fas fa-edit"></i> Edit Course</a>`;
+                if (this.state.courseData.status === 'published') {
+                    if(analyticsSection) analyticsSection.style.display = 'grid';
+                    if(tabsContainer) tabsContainer.style.display = 'block';
+                } else {
+                    if(analyticsSection) analyticsSection.style.display = 'none';
+                    if(tabsContainer) tabsContainer.style.display = 'block';
+                }
+            }
+        }
+
+        async handleCourseApproval(newStatus) {
+            const reason = (newStatus === 'needs_revision') ? prompt("Reason for revision request:") : 'Your course is now live!';
+            if (newStatus === 'needs_revision' && !reason) { alert('A reason is required.'); return; }
+            this.showLoading(true);
+            try {
+                const courseRef = doc(db, "courses", this.state.courseId);
+                await updateDoc(courseRef, { status: newStatus, adminFeedback: reason, approvedAt: serverTimestamp() });
+                alert(`Course status updated. The page will close.`);
+                setTimeout(() => window.close(), 1500);
+            } catch (error) {
+                alert('Failed to update status.');
+            } finally {
+                this.showLoading(false);
+            }
+        }
+
+        renderLessonList() {
+            if (!this.elements.lessonList) return;
+            if (this.state.lessons.length === 0) {
+                this.elements.lessonList.innerHTML = `<li class="empty-state"><p>No lessons found.</p></li>`;
+                return;
+            }
+            this.elements.lessonList.innerHTML = this.state.lessons.map(lesson => `
+                <li class="lesson-item" data-lesson-id="${lesson.id}">
+                    <i class="fas fa-play-circle lesson-item-icon"></i>
+                    <div class="lesson-item-details"><h4>${this.sanitize(lesson.title)}</h4><small>${lesson.duration || 'N/A'} mins</small></div>
+                </li>`).join('');
+            this.elements.lessonList.querySelectorAll('.lesson-item').forEach(item => item.addEventListener('click', () => this.handleLessonClick(item.dataset.lessonId)));
+        }
+
+        handleLessonClick(lessonId) {
+            const lesson = this.state.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            if (this.elements.lessonList) this.elements.lessonList.querySelectorAll('.lesson-item').forEach(item => item.classList.toggle('active', item.dataset.lessonId === lessonId));
+            if (this.elements.videoPlayerContainer) this.elements.videoPlayerContainer.innerHTML = this.createVideoPlayerHTML(lesson.videoUrl);
+            if (this.elements.lessonInfoContainer) this.elements.lessonInfoContainer.innerHTML = `<h3>${this.sanitize(lesson.title)}</h3><p>${this.sanitize(lesson.description)}</p>`;
+        }
+
+        createVideoPlayerHTML(url) {
+            if (!url) return `<div class="empty-state"><i class="fas fa-video-slash"></i><p>No video for this lesson.</p></div>`;
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                const videoIdMatch = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
+                if (videoIdMatch && videoIdMatch[2]) return `<iframe src="https://www.youtube.com/embed/${videoIdMatch[2]}" frameborder="0" allowfullscreen></iframe>`;
+            }
+            return `<video controls src="${url}" style="width:100%; height:100%;"></video>`;
+        }
+
+        updateAnalyticsUI( ) {
+            const { students, feedback } = this.state;
+            const completedStudents = students.filter(s => s.progress >= 100).length;
+            const totalRating = feedback.reduce((sum, r) => sum + r.rating, 0);
+            const avgRating = feedback.length > 0 ? (totalRating / feedback.length) : 0;
+
+            if(this.elements.totalStudents) this.elements.totalStudents.textContent = students.length;
+            if(this.elements.completionRate) this.elements.completionRate.textContent = `${students.length > 0 ? Math.round((completedStudents / students.length) * 100) : 0}%`;
+            if(this.elements.averageRating) this.elements.averageRating.textContent = avgRating.toFixed(1);
+            if(this.elements.overallRating) this.elements.overallRating.textContent = avgRating.toFixed(1);
+            if(this.elements.overallStars) this.elements.overallStars.innerHTML = this.generateStarsHTML(avgRating);
+            if(this.elements.totalReviews) this.elements.totalReviews.textContent = feedback.length;
+        }
+
+       // In course-management.html
+
+renderFeedbackList() {
+    if (!this.elements.feedbackList) return;
+    if (this.state.feedback.length === 0) {
+        this.elements.feedbackList.innerHTML = `<div class="empty-state"><p>No feedback submitted yet.</p></div>`;
+        return;
+    }
+    this.elements.feedbackList.innerHTML = this.state.feedback.map(review => {
+        // **THE FIX IS HERE: Use the correct avatar URL or a placeholder**
+        const avatarSrc = this.sanitize(review.studentAvatar) || `https://ui-avatars.com/api/?name=${encodeURIComponent(review.studentName || 'A' )}&background=001F3F&color=fff`;
+        return `
+            <div class="feedback-item">
+                <img src="${avatarSrc}" alt="avatar" class="feedback-avatar">
+                <div>
+                    <strong>${this.sanitize(review.studentName)}</strong>
+                    <div class="star-rating">${this.generateStarsHTML(review.rating)}</div>
+                    <p>${this.sanitize(review.comment)}</p>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+        
+        renderStudentProgressList() {
+            if (!this.elements.studentProgressList) return;
+            if (this.state.students.length === 0) {
+                this.elements.studentProgressList.innerHTML = `<div class="empty-state"><p>No students enrolled yet.</p></div>`;
+                return;
+            }
+            // Simple list for now, can be expanded
+            this.elements.studentProgressList.innerHTML = this.state.students.map(student => `
+                <div style="display:flex; justify-content:space-between; padding: 0.5rem; border-bottom: 1px solid #eee;">
+                    <span>${this.sanitize(student.studentName)}</span>
+                    <span>${Math.round(student.progress || 0)}%</span>
+                </div>
+            `).join('');
+        }
+
+        generateStarsHTML(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) stars += `<i class="fas fa-star ${i <= rating ? 'star' : 'empty'}"></i>`;
+            return stars;
+        }
+
+        switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.toggle('active', content.id === `${tabId}Tab`));
+        }
+
+        showLoading(show) { if (this.elements.loadingOverlay) this.elements.loadingOverlay.style.display = show ? 'flex' : 'none'; }
+        showMainContent() { if (this.elements.courseOverview) this.elements.courseOverview.style.display = 'block'; }
+        redirectToAppropriateDashboard() { window.location.href = this.state.userData?.role === 'admin' ? 'admin.html' : 'instructor.html'; }
+        handleLogout = () => signOut(auth).then(() => window.location.href = 'index.html');
+        sanitize(str) { const temp = document.createElement('div'); temp.textContent = str || ''; return temp.innerHTML; }
+    }
+    new CourseManagementApp();
+</script>
+</body>
+</html>
+
